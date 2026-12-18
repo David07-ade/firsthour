@@ -17,10 +17,14 @@ create table if not exists ai_log (at timestamptz not null default now(), ws tex
 create index if not exists ai_log_at on ai_log (at desc);
 `;
 
+// The tables are made on first use. The database is reached through a pooler that hands each query to any free
+// connection, so a session lock could be taken on one connection and never released on another. Instead: look first,
+// and if anything is missing, create it in one transaction whose lock ends with it.
 export function ready() {
   return (g.fhReady ??= (async () => {
-    const c = await pool.connect();
-    try { await c.query("select pg_advisory_lock(424242)"); await c.query(SCHEMA); } finally { await c.query("select pg_advisory_unlock(424242)").catch(() => {}); c.release(); }
+    const [r] = (await pool.query("select to_regclass('checks') is not null and to_regclass('cases') is not null and to_regclass('ai_log') is not null as ok")).rows;
+    if (r?.ok) return;
+    await pool.query(`begin; select pg_advisory_xact_lock(424242); ${SCHEMA} commit;`);
   })().catch((e) => { g.fhReady = undefined; throw e; }));
 }
 
