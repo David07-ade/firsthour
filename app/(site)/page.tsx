@@ -1,26 +1,10 @@
 import Link from "next/link";
-import HeroDemo from "@/components/HeroDemo";
-import Tickets from "@/components/Tickets";
+import Hero from "@/components/Hero";
 import { Icon } from "@/components/ui";
 
 export default function Home() {
   return <>
-    <section className="hero">
-      <Tickets />
-      <div className="wrap hero-in">
-        <div>
-          <h1>Money gone wrong? Use the first hour.</h1>
-          <p className="lead">Check a credit alert before you hand over the goods. Sent money to the wrong account, or got scammed? Get the steps, the letters and the deadlines, in the right order, right now.</p>
-          <div className="hero-acts">
-            <Link href="/check" className="btn"><Icon n="check" />Check an alert</Link>
-            <Link href="/wrong" className="btn ghost">Wrong transfer</Link>
-            <Link href="/scam" className="btn ghost">I've been scammed</Link>
-          </div>
-        </div>
-        <HeroDemo />
-      </div>
-      <div className="stripes" aria-hidden />
-    </section>
+    <Hero />
 
     <section className="band white"><div className="wrap">
       <h2 style={{ maxWidth: "16ch" }}>Four ways FirstHour helps when money goes wrong</h2>

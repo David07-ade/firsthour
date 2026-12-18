@@ -44,9 +44,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return <>
     <Ambient />
     <a href="#main" className="sr">Skip to the page</a>
-    <header className="top"><div className="top-in">
-      <Link href="/" className="brand" aria-label="FirstHour home"><Logo />FirstHour</Link>
+    <header className={"top" + (path === "/" ? " dark" : "")}><div className="top-in">
+      <Link href="/" className="brand" aria-label="FirstHour home"><Logo dark={path === "/"} />FirstHour</Link>
       <nav aria-label="Main">{NAV.map(([h, t]) => <Link key={h} href={h} aria-current={on(h) ? "page" : undefined}>{t}</Link>)}<Link href="/judges" aria-current={path === "/judges" ? "page" : undefined}>Judges</Link><Link href="/proof" aria-current={path === "/proof" ? "page" : undefined}>Proof</Link></nav>
+      <Link href="/check" className="btn yellow small nav-cta">Check an alert</Link>
       <div className="more"><Link href="/judges">Judges</Link><Link href="/proof">Proof</Link></div>
     </div></header>
     <main id="main">{children}</main>

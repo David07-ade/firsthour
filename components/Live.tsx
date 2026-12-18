@@ -22,13 +22,13 @@ export function FoolIt() {
 }
 
 export function Suite() {
-  const [n, setN] = useState(0), [ms, setMs] = useState<number | null>(null);
+  const [ms, setMs] = useState<number | null>(null);
   const rows = useMemo(() => SAMPLES.map((s) => { const r = check(s.text, s.ctx); return { s, r, pass: r.verdict === s.expect }; }), []);
   useEffect(() => {
     const t0 = performance.now(); for (let i = 0; i < 1000; i++) check(SAMPLES[i % SAMPLES.length].text, SAMPLES[i % SAMPLES.length].ctx); setMs(performance.now() - t0);
-    let i = 0; const t = setInterval(() => { i++; setN(i); if (i >= rows.length) clearInterval(t); }, 70); return () => clearInterval(t);
   }, [rows.length]);
-  const shown = rows.slice(0, n), passed = shown.filter((x) => x.pass).length;
+  // Every sample is checked while the page is built, so the count is right even before the page script runs.
+  const shown = rows, passed = rows.filter((x) => x.pass).length, n = rows.length;
   return <div style={{ display: "grid", gap: 14 }}>
     <div className="card" style={{ display: "flex", flexWrap: "wrap", gap: 20, justifyContent: "space-between", alignItems: "center" }}>
       <p style={{ fontSize: 20 }}><b className="num">{passed} of {rows.length}</b> samples got the right verdict, run just now in your browser.</p>
