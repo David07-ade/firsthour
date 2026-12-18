@@ -1,0 +1,24 @@
+import { q } from "@/lib/db";
+import { body, fail, json, workspace } from "@/lib/server";
+import { clean } from "@/lib/clean";
+
+export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params, ws = await workspace();
+  const [r] = await q("select id, created, kind, details, done from cases where id = $1 and ws = $2", [id, ws]);
+  return r ? json(r) : fail("This case isn't in your workspace.", 404);
+}
+// Tick a step, or correct the details.
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params, ws = await workspace(), b = await body<{ step?: string; done?: boolean; details?: unknown }>(req, 20000);
+  if (!b) return fail("Nothing to change.");
+  if (typeof b.step === "string" && /^[a-z]{2,12}$/.test(b.step)) {
+    const [r] = await q("update cases set done = case when $3 then done || jsonb_build_object($2::text, now()) else done - $2 end where id = $1 and ws = $4 returning id, created, kind, details, done", [id, b.step, b.done === true, ws]);
+    return r ? json(r) : fail("This case isn't in your workspace.", 404);
+  }
+  if (b.details) {
+    const d = clean(b.details); if (!d.amount) return fail("Add the amount, so the letters and steps are right.");
+    const [r] = await q("update cases set details = $2 where id = $1 and ws = $3 returning id, created, kind, details, done", [id, d, ws]);
+    return r ? json(r) : fail("This case isn't in your workspace.", 404);
+  }
+  return fail("Nothing to change.");
+}

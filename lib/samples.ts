@@ -1,0 +1,58 @@
+// Made-up alerts for the demo buttons and the Proof page. None of them came from a real bank or a real person.
+// "expect" is what a careful person should conclude. The Proof page runs every one through the same rules the app uses.
+import type { Context, Verdict } from "./alert";
+
+export type Sample = { id: string; title: string; text: string; ctx: Context; expect: Verdict; why: string; demo?: boolean };
+const NOW = "2026-12-18T14:40:00Z"; // 3:40 pm in Lagos
+const c = (x: Context = {}): Context => ({ now: NOW, ...x });
+
+export const SAMPLES: Sample[] = [
+  { id: "fake-maths", demo: true, title: "Fake: balance doesn't add up", expect: "fake", why: "₦120,000 + ₦85,000 isn't ₦250,000.",
+    text: "Acct:01******89\nAmt:NGN85,000.00 CR\nDesc:TRF FRM CHUKWUDI OKAFOR\nAvail Bal:NGN250,000.00\nDate:18-12-2026 15:31", ctx: c({ sender: "GTBank", before: 120000, last4: "4589" }) },
+  { id: "fake-pending", demo: true, title: "Fake: 'will reflect shortly'", expect: "fake", why: "Pending money is not money.",
+    text: "Credit Alert! Amt: N150,000.00 Acct: 22****7812 Desc: Transfer from Ibrahim Musa. Status: PENDING, will reflect in your account within 24 hours. Avail Bal: N150,240.00", ctx: c({ sender: "AccessBank", last4: "7812" }) },
+  { id: "real-shape", demo: true, title: "Looks normal", expect: "clear", why: "Nothing wrong in the text, so the owner still has to confirm.",
+    text: "Acct:01******89\nAmt:NGN85,000.00 CR\nDesc:TRF FRM CHUKWUDI OKAFOR\nAvail Bal:NGN205,000.00\nDate:18-12-2026 15:31", ctx: c({ sender: "GTBank", before: 120000, last4: "4589" }) },
+  { id: "receipt", demo: true, title: "The buyer's 'Transfer successful' screen", expect: "unsure", why: "A sender's receipt proves nothing about your account.",
+    text: "Transfer Successful\nAmount: ₦45,000.00\nBeneficiary: BLESSING STORES\nBank: Moniepoint\nSession ID: 100004261218143022154789\nNarration: payment for shoes", ctx: c() },
+  { id: "phone-sender", title: "Fake: sent from a phone number", expect: "fake", why: "Banks don't send alerts from 080 numbers.",
+    text: "Acct:22****7812 Amt:NGN60,000.00 CR Desc:TRF FROM KEMI ADE Avail Bal:NGN61,200.00 Date:18-12-2026 15:02", ctx: c({ sender: "08031234567", last4: "7812" }) },
+  { id: "link", title: "Fake: contains a link", expect: "fake", why: "Real alerts never carry links.",
+    text: "Your acct 22****7812 has been credited with NGN200,000.00. To view details visit bit.ly/acct-credit Avail Bal: NGN201,500.00", ctx: c({ sender: "UBA", last4: "7812" }) },
+  { id: "asks-refund", title: "Fake: 'I sent too much, send back'", expect: "fake", why: "Classic over-payment trick: the alert is fake and the refund is real.",
+    text: "Credit Alert: NGN500,000.00 CR to Acct 30****1145. Dear customer, kindly refund the excess to the sender. Avail Bal: NGN512,300.00 Date:18-12-2026 14:55", ctx: c({ sender: "ZenithBank", last4: "1145", expected: 50000 }) },
+  { id: "debit", title: "Fake: it's a debit, not a credit", expect: "fake", why: "Money left an account.",
+    text: "Acct:30****1145 Amt:NGN35,000.00 DR Desc:POS PURCHASE Avail Bal:NGN12,480.00 Date:18-12-2026 15:10", ctx: c({ sender: "ZenithBank", last4: "1145" }) },
+  { id: "wrong-acct", title: "Fake: someone else's account", expect: "fake", why: "The account digits don't match yours.",
+    text: "Acct:01******22\nAmt:NGN40,000.00 CR\nDesc:TRF FRM TUNDE BELLO\nAvail Bal:NGN310,000.00\nDate:18-12-2026 15:20", ctx: c({ sender: "GTBank", last4: "4589" }) },
+  { id: "future", title: "Fake: dated in the future", expect: "fake", why: "Typed by a person.",
+    text: "Acct:22****7812 Amt:NGN18,000.00 CR Desc:TRF FROM AMAKA Avail Bal:NGN19,000.00 Date:19-12-2026 09:15", ctx: c({ sender: "AccessBank", last4: "7812" }) },
+  { id: "old", title: "Unsure: an old alert shown again", expect: "unsure", why: "It's from last month.",
+    text: "Acct:22****7812 Amt:NGN18,000.00 CR Desc:TRF FROM AMAKA Avail Bal:NGN19,000.00 Date:02-11-2026 09:15", ctx: c({ sender: "AccessBank", last4: "7812" }) },
+  { id: "wrong-amount", title: "Fake: smaller than agreed", expect: "fake", why: "₦8,500 instead of ₦85,000.",
+    text: "Acct:01******89\nAmt:NGN8,500.00 CR\nDesc:TRF FRM CHUKWUDI OKAFOR\nAvail Bal:NGN128,500.00\nDate:18-12-2026 15:31", ctx: c({ sender: "GTBank", expected: 85000, before: 120000, last4: "4589" }) },
+  { id: "words", title: "Fake: words and figures disagree", expect: "fake", why: "Eighty-five thousand isn't 850,000.",
+    text: "Acct 01******89 credited with NGN850,000.00 (Eighty five thousand naira only). Avail Bal NGN970,000.00 18-12-2026 15:31", ctx: c({ sender: "GTBank", last4: "4589" }) },
+  { id: "balance-low", title: "Fake: balance below the credit", expect: "fake", why: "You can't have less than you just received.",
+    text: "Acct:22****7812 Amt:NGN95,000.00 CR Desc:TRF FROM OLU Avail Bal:NGN4,350.00 Date:18-12-2026 15:12", ctx: c({ sender: "AccessBank", last4: "7812" }) },
+  { id: "otp", title: "Fake: asks for an OTP", expect: "fake", why: "No credit needs your OTP.",
+    text: "NGN75,000.00 has been credited to your acct 30****1145. Reply with the OTP sent to you to complete the credit. Avail Bal NGN80,100.00", ctx: c({ sender: "ZenithBank", last4: "1145" }) },
+  { id: "excited", title: "Unsure: pushy wording", expect: "unsure", why: "Banks don't celebrate.",
+    text: "Congratulations!! Acct:22****7812 credited NGN30,000.00 CR. Avail Bal:NGN30,900.00 Date:18-12-2026 15:25", ctx: c({ sender: "AccessBank", last4: "7812" }) },
+  { id: "decimals", title: "Unsure: odd decimals", expect: "unsure", why: "Three decimal places.",
+    text: "Acct:22****7812 Amt:NGN30,000.000 CR Desc:TRF Avail Bal:NGN30,900.00 Date:18-12-2026 15:25", ctx: c({ sender: "AccessBank", last4: "7812" }) },
+  { id: "no-balance", title: "Unsure: no balance shown", expect: "unsure", why: "Nothing to check against.",
+    text: "Acct:22****7812 Amt:NGN52,000.00 CR Desc:TRF FROM ZAINAB Date:18-12-2026 15:28", ctx: c({ sender: "AccessBank", last4: "7812" }) },
+  { id: "reversal", title: "Fake: 'reversal' in a credit", expect: "fake", why: "Reversed money isn't yours.",
+    text: "Acct:01******89 Amt:NGN100,000.00 CR Desc:REVERSAL OF TRF Avail Bal:NGN220,000.00 Date:18-12-2026 15:05", ctx: c({ sender: "GTBank", before: 120000, last4: "4589" }) },
+  { id: "inline-phone", title: "Fake: sender is a number in the text", expect: "fake", why: "Personal number as the sender.",
+    text: "From: 08123456789\nAcct:22****7812 Amt:NGN44,000.00 CR Avail Bal:NGN45,000.00 Date:18-12-2026 15:01", ctx: c({ last4: "7812" }) },
+  { id: "clean-2", title: "Looks normal (another format)", expect: "clear", why: "Consistent: still confirm.",
+    text: "Credit\nAmt: NGN12,500.00\nAcc: 30****1145\nDesc: TRANSFER FROM IFEOMA N\nDate: 2026-12-18 15:15\nBal: NGN92,500.00", ctx: c({ sender: "ZenithBank", before: 80000, last4: "1145" }) },
+  { id: "clean-3", title: "Looks normal (am/pm time)", expect: "clear", why: "Consistent: still confirm.",
+    text: "Acct: 22****7812, Amt: N7,200.00 CR, Desc: FOOD, Bal: N57,200.00, 18/12/2026 03:05PM", ctx: c({ sender: "AccessBank", before: 50000, last4: "7812" }) },
+  { id: "whatsapp", title: "Fake: forwarded on WhatsApp with a call-me line", expect: "fake", why: "Asks you to call.",
+    text: "Acct:22****7812 Amt:NGN65,000.00 CR Avail Bal:NGN70,000.00 Date:18-12-2026 15:00\nPls call me when you see it, I'm outside", ctx: c({ kind: "chat", last4: "7812" }) },
+  { id: "transit", title: "Fake: 'in transit'", expect: "fake", why: "Money in transit hasn't landed.",
+    text: "Transfer of NGN90,000.00 to acct 01******89 is in transit and will be credited shortly. Ref: 88213", ctx: c({ sender: "GTBank", last4: "4589" }) },
+];

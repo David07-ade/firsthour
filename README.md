@@ -1,0 +1,91 @@
+# FirstHour
+
+**First aid when money goes wrong in Nigeria.**
+
+Live: https://firsthour.vercel.app (no sign-up, works on a phone or a computer)
+
+A buyer shows a shop attendant a "credit alert" and walks off with the goods. The alert was fake. Someone types one digit wrong and ₦85,000 lands in a stranger's account. A seller on Instagram takes a deposit and blocks you. In each case, what you do in the first hour decides whether the money comes back, and most people don't know what to do.
+
+FirstHour has three tools:
+
+- **Is this alert real?** Paste the SMS or add a screenshot. FirstHour looks for the signs of a fake, then sends the owner a one-tap link: the attendant's screen changes to "It's in my account" or "Not there" before anything is released.
+- **I sent money to the wrong account.** What to tell your bank in the first hour, the complaint letter written for you, and a live countdown to every deadline, up to the CBN if your bank goes quiet.
+- **I've been scammed.** Tell it what happened in your own words, in English or Pidgin. You get what to do in the next 15 minutes, the evidence to save, and the letters for your bank and the police.
+
+## How the alert check works
+
+The verdict comes from plain rules in [`lib/alert.ts`](lib/alert.ts), not from AI, so the same alert always gets the same answer and nobody can talk their way past it. It checks:
+
+| Check | Why it matters |
+| --- | --- |
+| The balance maths | A fake alert app makes up the balance. Old balance + amount must equal the new balance |
+| Who sent it | Banks send alerts from their name, not from an 080 number |
+| Pending, processing, "will reflect" | That money hasn't landed |
+| A "transfer successful" receipt | It's the buyer's own screen. It proves nothing about your account |
+| Links, or requests to call, reply, refund or share an OTP | A credit alert never asks you to do anything |
+| Debit instead of credit, wrong account digits, wrong amount, words that don't match figures | Signs the alert isn't about this payment |
+| A date in the future, or an old alert | Typed, or reused |
+| Pushy wording and odd number formats | Real alerts look the same every time |
+
+It never says an alert is real. A text can always be faked: only the account can prove money arrived. So the best it can say is "no red flags", and the owner always confirms.
+
+Each problem is underlined in the alert, numbered, and explained in plain words.
+
+## Where AI is used
+
+Google Gemini (`gemini-3.5-flash-lite`, free tier) does three jobs, in [`lib/gemini.ts`](lib/gemini.ts):
+
+1. **Reading a screenshot.** It copies the alert text and notes visual oddities. The rules then judge that text.
+2. **Explaining the result** in plain English or Nigerian Pidgin, with a polite line the attendant can say to the buyer.
+3. **Turning a scam story into a form.** You check and edit every field before anything is saved.
+
+If the AI is slow or out of quota, the app says so and the person carries on: pasting text instead of a screenshot, or filling the form by hand. The checks themselves never wait for it.
+
+## Where the recovery steps come from
+
+Every step in a recovery plan names its source, and the [Proof page](https://firsthour.vercel.app/proof#sources) quotes them:
+
+- The CBN's guide **How to lodge a complaint**: complain to your bank first, allow 2 weeks; escalate to the CBN's Consumer Protection Department (cpd@cbn.gov.ng) if the bank doesn't acknowledge you or give a tracking number within 3 days, or doesn't resolve it.
+- The CBN's **2018 regulation on instant transfers**, as explained by the law firm 1st Attorneys: for a customer's mistake, the receiving bank can hold the money for up to 2 weeks while it seeks the recipient's consent, then the banks' auditors mediate; otherwise a court order is needed.
+- The CBN's 2015 circular requiring banks to have **fraud desks**.
+
+This is guidance, not legal advice.
+
+## What's real and what's a sample
+
+| Real | Sample or limited |
+| --- | --- |
+| The rules engine, every verdict and highlighted phrase | The sample alerts are made up |
+| Screenshot reading and explanations by Gemini | FirstHour can't see bank accounts, so the owner always confirms |
+| The owner's link and the live answer | Letters are drafts for you to send |
+| Recovery plans, letters, deadlines and calendar files | Guidance, not legal advice |
+
+## Privacy
+
+No sign-up. Checks and cases belong to a private cookie in your browser; nobody else can open them. Screenshots are read and thrown away; only the text read from them is kept. The owner's link shows the amount and the note, nothing else.
+
+## Run it
+
+You need Node 22 or newer, a Postgres database and a Gemini API key.
+
+```bash
+npm install
+# .env.local: DATABASE_URL=postgres://…  GEMINI_API_KEY=…
+npm run dev     # http://localhost:4330
+npm test        # 34 tests: every sample alert, the parser, junk input, the recovery plans
+```
+
+The tables are created on first use ([`lib/db.ts`](lib/db.ts)).
+
+## How we tested it
+
+- `npm test`: 34 unit tests, including 24 sample alerts with the verdict a careful person should reach.
+- `node test/flow.mjs`: every flow in a real browser, on a computer and on a phone screen. It catches a fake, has the owner answer from a second device, reads a screenshot, makes both recovery plans, checks the letters and the calendar file, and confirms one visitor can't open another's checks.
+- `node test/stress.mjs`: 60 checks at once, oversized and malformed uploads, script injection, 30 simultaneous owner taps, simultaneous ticks on a case, and 80 page loads at once.
+- `node test/look.mjs`: screenshots of every page on both screen sizes, failing on sideways scrolling.
+
+## Built with
+
+Next.js 15, React 19, TypeScript, PostgreSQL on Supabase, hosted on Vercel. Google Gemini for screenshot reading, explanations and the scam helper. The Archivo typeface. Claude Code helped write the code.
+
+Built from scratch for Zura Hack: Beta Edition, starting 18 December 2026.

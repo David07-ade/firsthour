@@ -1,0 +1,18 @@
+// Every rule FirstHour states comes from one of these. Lines marked exact are copied word for word; the others are our short summary of the page.
+export type Source = { id: string; who: string; title: string; when: string; url: string; quotes: { q: string; exact: boolean }[] };
+export const SOURCES: Record<string, Source> = {
+  cbn: { id: "cbn", who: "Central Bank of Nigeria", title: "How to lodge a complaint", when: "2022", url: "https://www.cbn.gov.ng/Out/2022/CCD/CBN%20How%20to%20Lodge%20a%20Complaint.pdf",
+    quotes: [{ q: "If you have a complaint against your bank, you MUST first report the complaint at the bank/branch where the issue originated and then allow 2 weeks (it might be less or more in some cases) for the issues to be resolved.", exact: true },
+      { q: "You have the right to escalate your complaint to the Director, Consumer Protection Department (CPD) of the CBN after lodging your complaint, when your bank fails to acknowledge within three (3) days or issue a tracking number, or fails to resolve the complaint within the timelines as stipulated by the Consumer Protection Regulation (CPR).", exact: true },
+      { q: "E-mails: cpd@cbn.gov.ng. Letter: The Director, Consumer Protection Department, Central Bank of Nigeria, Central Business District, Garki, Abuja.", exact: false }] },
+  eft: { id: "eft", who: "1st Attorneys (law firm)", title: "A comprehensive guide to recovering wrong bank transfers in Nigeria", when: "June 2026", url: "https://1stattorneys.com/articles/2026/06/09/a-comprehensive-guide-to-recovering-wrong-bank-transfers-in-nigeria/",
+    quotes: [{ q: "A bank cannot unilaterally reverse a customer's transaction without the consent of the recipient or a court order.", exact: true },
+      { q: "Explains the CBN Regulation on Instant (Inter-Bank) Electronic Funds Transfer Services in Nigeria, 2018: when the customer made the mistake, the receiving bank places a lien (Post No Debit) and seeks the recipient's consent; the lien cannot last more than 2 weeks; if consent is refused, the two banks' internal auditors mediate within 2 weeks.", exact: false },
+      { q: "Last resort: a court order directing the receiving bank to reverse. In Lagos, the Small Claims Court hears claims up to ₦5,000,000.", exact: false }] },
+  recall: { id: "recall", who: "Pryme", title: "How banks recall a wrong transfer (lien, NIBSS)", when: "2026", url: "https://www.mypryme.com/blog/how-banks-recall-wrong-transfer-nibss",
+    quotes: [{ q: "To recall it, your bank asks the receiving bank to place a lien on the amount.", exact: true }, { q: "Report within minutes, not days. Give the session ID. Diarise the two-week lien window.", exact: false }, { q: "If you were tricked into sending the money, it is fraud, not a mistaken transfer.", exact: true }] },
+  fraud: { id: "fraud", who: "1st Attorneys, citing CBN circular BPS/DIR/GEN/CIR/02/004", title: "Establishment of fraud desks in banks", when: "2015", url: "https://1stattorneys.com/articles/2026/06/09/a-comprehensive-guide-to-recovering-wrong-bank-transfers-in-nigeria/",
+    quotes: [{ q: "Banks are required to have fraud desks that handle fraud reports from customers (CBN circular BPS/DIR/GEN/CIR/02/004 of 11 June 2015).", exact: false }] },
+  alerts: { id: "alerts", who: "ThisDay", title: "How not to fall prey to fake bank alerts", when: "June 2025", url: "https://www.thisdaylive.com/2025/06/28/how-not-to-fall-prey-to-fake-bank-alerts",
+    quotes: [{ q: "Confirm the money in your account through your bank's app, USSD, internet banking or statement before releasing goods. A fake alert never changes your balance.", exact: false }] },
+};
