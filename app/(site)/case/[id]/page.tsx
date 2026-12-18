@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { use, useEffect, useMemo, useState } from "react";
 import { ics, letter, plan, SCAM_TYPES, type CaseKind, type Details, type LetterId, type Step } from "@/lib/recover";
 import { SOURCES } from "@/lib/sources";
 import { api, copy, Icon, naira, useToast } from "@/components/ui";
 
-type Row = { id: string; created: string; kind: CaseKind; details: Details; done: Record<string, string> };
+type Row = { id: string; created: string; kind: CaseKind; details: Details; done: Record<string, string>; resolved: string | null };
 
 function left(ms: number) {
   const a = Math.abs(ms), d = Math.floor(a / 864e5), h = Math.floor((a % 864e5) / 36e5), m = Math.floor((a % 36e5) / 6e4), s = Math.floor((a % 6e4) / 1e3);
@@ -16,7 +17,8 @@ export default function Case({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [row, setRow] = useState<Row | null>(null), [err, setErr] = useState<string | null>(null), [now, setNow] = useState(() => Date.now());
   const [open, setOpen] = useState<LetterId | null>(null), [srcOpen, setSrcOpen] = useState<string | null>(null);
-  const [toast, say] = useToast();
+  const [toast, say] = useToast(); const router = useRouter(); const [arm, setArm] = useState(false);
+  useEffect(() => { if (!arm) return; const t = setTimeout(() => setArm(false), 3500); return () => clearTimeout(t); }, [arm]);
   useEffect(() => { api<Row>(`/api/case/${id}`).then(setRow).catch((e) => setErr(e.message)); }, [id]);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const steps = useMemo(() => (row ? plan(row.kind, row.details, row.created) : []), [row]);
@@ -83,6 +85,13 @@ export default function Case({ params }: { params: Promise<{ id: string }> }) {
         </li>;
       })}
     </ol>
+    <div className="card" style={{ display: "grid", gap: 12, marginBottom: 20 }}>
+      <b>{row.resolved ? "This case is marked as resolved." : "Got your money back, or done with this?"}</b>
+      <div className="acts">
+        <button className="btn small green" onClick={async () => { try { setRow(await api<Row>(`/api/case/${id}`, { method: "PATCH", json: { resolved: !row.resolved } })); say(row.resolved ? "Moved back to active" : "Marked as resolved"); } catch (e) { say((e as Error).message); } }}><Icon n="tick" s={16} />{row.resolved ? "Reopen the case" : "Mark as resolved"}</button>
+        <button className={"btn small " + (arm ? "red" : "ghost")} onClick={async () => { if (!arm) return setArm(true); try { await api(`/api/case/${id}`, { method: "DELETE" }); router.push("/cases"); } catch (e) { say((e as Error).message); } }}><Icon n="x" s={16} />{arm ? "Tap again to delete" : "Delete this case"}</button>
+      </div>
+    </div>
     <p className="small muted">This is guidance, not legal advice. Rules and timelines can change: if your bank tells you something different, ask them to put it in writing.</p>
   </div>;
 }

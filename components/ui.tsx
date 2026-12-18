@@ -4,9 +4,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 // The mark: a first-aid cross inside the first hour of a clock face.
-export const Logo = ({ size = 32 }: { size?: number }) => (
+export const Logo = ({ size = 32, dark }: { size?: number; dark?: boolean }) => (
   <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden>
-    <circle cx="32" cy="32" r="30" fill="#10201a" />
+    <circle cx="32" cy="32" r="30" fill="#10201a" stroke={dark ? "#ffc21a" : "none"} strokeWidth={dark ? 3 : 0} />
     <path d="M32 32 L32 6 A26 26 0 0 1 54.5 19 Z" fill="#ffc21a" />
     <rect x="26" y="18" width="12" height="28" rx="3" fill="#fff" /><rect x="18" y="26" width="28" height="12" rx="3" fill="#fff" />
   </svg>
@@ -26,17 +26,19 @@ const P: Record<string, string> = {
   up: "M12 19V5M6 11l6-6 6 6",
   tick: "M5 13l4 4L19 7",
   x: "M6 6l12 12M18 6L6 18",
+  home: "M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5",
   phone: "M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2",
 };
 export const Icon = ({ n, s = 22 }: { n: keyof typeof P | string; s?: number }) => (
   <svg viewBox="0 0 24 24" width={s} height={s} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={P[n]} /></svg>
 );
 
-const TOOLS = [["/check", "Check alert", "check"], ["/wrong", "Wrong transfer", "wrong"], ["/scam", "Scammed", "scam"], ["/cases", "My cases", "cases"]] as const;
+const TOOLS = [["/", "Home", "home"], ["/check", "Check alert", "check"], ["/wrong", "Wrong transfer", "wrong"], ["/scam", "Scammed", "scam"], ["/cases", "My cases", "cases"]] as const;
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const on = (h: string) => (h === "/check" ? path.startsWith("/check") : h === "/cases" ? path === "/cases" || path.startsWith("/case/") : path.startsWith(h));
+  const on = (h: string) => (h === "/" ? path === "/" : h === "/check" ? path.startsWith("/check") : h === "/cases" ? path === "/cases" || path.startsWith("/case/") : path.startsWith(h));
   return <>
+    <Ambient />
     <a href="#main" className="sr">Skip to the page</a>
     <header className="top"><div className="top-in">
       <Link href="/" className="brand" aria-label="FirstHour home"><Logo />FirstHour</Link>
@@ -49,11 +51,28 @@ export function Shell({ children }: { children: React.ReactNode }) {
 }
 
 export function Foot() {
-  return <footer className="foot"><div className="wrap foot-in">
-    <span><b>FirstHour</b>, first aid when money goes wrong.</span>
-    <Link href="/judges">For judges</Link><Link href="/proof">Proof and sources</Link><a href="https://github.com/David07-ade/firsthour">Code</a>
-    <span>Guidance, not legal advice. FirstHour can't see bank accounts: the owner always confirms.</span>
+  return <footer className="foot"><div className="wrap foot-grid">
+    <div><Link href="/" className="brand" style={{ color: "#fff" }}><Logo dark />FirstHour</Link><p style={{ marginTop: 12, maxWidth: "34ch" }}>First aid when money goes wrong. Built for Nigerian shops, traders and families.</p></div>
+    <div className="foot-col"><b>Tools</b><Link href="/check">Check an alert</Link><Link href="/wrong">Wrong transfer</Link><Link href="/scam">I've been scammed</Link><Link href="/cases">My cases</Link></div>
+    <div className="foot-col"><b>For judges</b><Link href="/judges">Try it in two minutes</Link><Link href="/proof">Proof and sources</Link><a href="https://github.com/David07-ade/firsthour">Code on GitHub</a></div>
+    <p className="foot-note">Guidance, not legal advice. FirstHour can't see bank accounts: the owner always confirms. Sample alerts are made up.</p>
   </div></footer>;
+}
+
+// The sign at the top of every tool page: yellow, condensed, with hazard tape underneath.
+export function PageHead({ title, lead, children }: { title: string; lead?: string; children?: React.ReactNode }) {
+  return <header className="phead"><div className="wrap phead-in"><h1>{title}</h1>{lead && <p className="lead">{lead}</p>}{children}</div><div className="stripes" aria-hidden /></header>;
+}
+
+// A slow glow that drifts behind everything and leans toward the pointer on a computer.
+export function Ambient() {
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || matchMedia("(pointer: coarse)").matches) return;
+    let raf = 0, x = 50, y = 30;
+    const move = (e: PointerEvent) => { x = (e.clientX / innerWidth) * 100; y = (e.clientY / innerHeight) * 100; if (!raf) raf = requestAnimationFrame(() => { document.documentElement.style.setProperty("--gx", x + "%"); document.documentElement.style.setProperty("--gy", y + "%"); raf = 0; }); };
+    addEventListener("pointermove", move, { passive: true }); return () => removeEventListener("pointermove", move);
+  }, []);
+  return <div className="ambient" aria-hidden><i className="blob a" /><i className="blob b" /></div>;
 }
 
 export function useToast() {

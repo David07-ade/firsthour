@@ -11,7 +11,7 @@ create table if not exists checks (
 create index if not exists checks_ws on checks (ws, created desc);
 create table if not exists cases (
   id text primary key, ws text not null, created timestamptz not null default now(),
-  kind text not null, details jsonb not null, done jsonb not null default '{}');
+  kind text not null, details jsonb not null, done jsonb not null default '{}', resolved timestamptz);
 create index if not exists cases_ws on cases (ws, created desc);
 create table if not exists ai_log (at timestamptz not null default now(), ws text not null, what text not null, ok boolean not null, ms int not null);
 create index if not exists ai_log_at on ai_log (at desc);

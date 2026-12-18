@@ -8,3 +8,10 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   if (!r) return fail("This check isn't in your workspace.", 404);
   return json(r);
 }
+
+// Deleting a check also kills its owner link.
+export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params, ws = await workspace();
+  const r = await q("delete from checks where id = $1 and ws = $2 returning id", [id, ws]);
+  return r.length ? json({ deleted: true }) : fail("This check isn't in your workspace.", 404);
+}

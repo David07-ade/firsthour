@@ -1,10 +1,12 @@
 import Link from "next/link";
 import HeroDemo from "@/components/HeroDemo";
+import Tickets from "@/components/Tickets";
 import { Icon } from "@/components/ui";
 
 export default function Home() {
   return <>
     <section className="hero">
+      <Tickets />
       <div className="wrap hero-in">
         <div>
           <h1>Money gone wrong? Use the first hour.</h1>
@@ -20,7 +22,7 @@ export default function Home() {
       <div className="stripes" aria-hidden />
     </section>
 
-    <section className="band"><div className="wrap">
+    <section className="band white"><div className="wrap">
       <h2 style={{ maxWidth: "16ch" }}>Three things that go wrong with money every day</h2>
       <div className="doors" style={{ marginTop: 30 }}>
         <Link href="/check" className="door"><span className="ic" style={{ background: "var(--yellow)" }}><Icon n="check" /></span><span><h3>Is this alert real?</h3><p>Paste the SMS or add a screenshot. FirstHour checks the sender, the balance maths, the timing and the wording, then sends the owner a one-tap link to confirm the money really landed.</p></span><span className="go"><Icon n="arrow" /></span></Link>

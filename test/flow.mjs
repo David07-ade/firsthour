@@ -80,7 +80,14 @@ async function run(dev) {
 
   // 6. My cases lists all of it
   await p.goto(SITE + "/cases"); await p.getByRole("heading", { name: "Recovery plans" }).waitFor(); await p.waitForTimeout(600);
-  ok(`${dev} my cases`, (await p.locator("a.card").count()) >= 5); await shot("cases");
+  ok(`${dev} my cases`, (await p.locator(".item").count()) >= 5); await shot("cases");
+  // finish a case, then delete it (two taps)
+  const first = p.locator(".item").filter({ hasText: "Scam" }).first(); await first.getByRole("button", { name: "Resolved" }).click();
+  await p.getByRole("heading", { name: "Resolved", exact: true }).waitFor({ timeout: 10000 }); ok(`${dev} case marked resolved`, true);
+  const before = await p.locator(".item").count(); const del = p.locator(".item.resolved").first().getByRole("button", { name: /Delete/ });
+  await del.click(); await p.locator(".item.resolved").first().getByRole("button", { name: /Tap again/ }).click(); await p.waitForTimeout(1200);
+  ok(`${dev} case deleted after two taps`, (await p.locator(".item").count()) === before - 1);
+  await p.getByRole("link", { name: "Home" }).last().click(); await p.waitForURL(SITE + "/"); ok(`${dev} home is one tap away`, true);
   const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(`${dev} no sideways scroll`, over === 0, over);
   ok(`${dev} no page errors`, errs.length === 0, errs.slice(0, 3).join(" | "));
   await x.close();

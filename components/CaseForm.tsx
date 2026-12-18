@@ -13,7 +13,7 @@ export default function CaseForm({ kind }: { kind: CaseKind }) {
   const [scamType, setScamType] = useState<ScamType | "">(""), [secrets, setSecrets] = useState(false), [knows, setKnows] = useState(false);
   const [story, setStory] = useState(""), [busy, setBusy] = useState(false), [helping, setHelping] = useState(false), [err, setErr] = useState<string | null>(null), [helped, setHelped] = useState<string | null>(null);
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF((x) => ({ ...x, [k]: e.target.value }));
-  const input = (k: string, label: string, p: React.InputHTMLAttributes<HTMLInputElement> = {}, hint?: string) => <div className="field"><label className="f" htmlFor={k}>{label}{hint && <span className="hint"> {hint}</span>}</label><input id={k} className="in" value={f[k] ?? ""} onChange={set(k)} {...p} /></div>;
+  const input = (k: string, label: string, p: React.InputHTMLAttributes<HTMLInputElement> = {}, hint?: string) => <div className={"field" + (p.type === "datetime-local" ? " wide" : "")}><label className="f" htmlFor={k}>{label}{hint && <span className="hint"> {hint}</span>}</label><input id={k} className="in" value={f[k] ?? ""} onChange={set(k)} {...p} /></div>;
   const bank = (k: string, label: string) => <div className="field"><label className="f" htmlFor={k}>{label}</label><select id={k} className="in" value={f[k] ?? ""} onChange={set(k)}><option value="">Choose…</option>{BANKS.map((b) => <option key={b}>{b}</option>)}</select></div>;
 
   const help = async () => {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FoolIt } from "@/components/Live";
-import { Icon } from "@/components/ui";
+import { Icon, PageHead } from "@/components/ui";
 
 export const metadata = { title: "For judges: FirstHour" };
 const TRY = [
@@ -18,26 +18,24 @@ const CRIT = [
 ] as const;
 
 export default function Judges() {
-  return <div className="wrap page">
-    <h1 style={{ fontSize: "clamp(40px,6vw,76px)", maxWidth: "14ch" }}>For judges: try it in two minutes</h1>
-    <p className="lead" style={{ marginTop: 12 }}>No sign-up. Everything below works on this site right now, on a phone or a computer.</p>
-
-    <ol className="plan" style={{ marginTop: 30 }}>
+  return <><PageHead title="For judges: try it in two minutes" lead="No sign-up. Everything below works on this site right now, on a phone or a computer." />
+    <div className="wrap page">
+    <ol className="plan">
       {TRY.map(([t, b, h], i) => <li key={t}><span className="tick" aria-hidden style={{ cursor: "default" }}>{i + 1}</span><div className="step"><h3>{t}</h3><p>{b}</p><Link href={h} className="btn small" style={{ width: "fit-content" }}>Open it<Icon n="arrow" /></Link></div></li>)}
     </ol>
 
-    <section className="band" style={{ paddingTop: 40 }}>
+    <section className="sect">
       <h2>Try to fool it</h2>
       <p className="lead" style={{ margin: "12px 0 22px" }}>This is the same rules engine the app uses, running in your browser as you type.</p>
       <FoolIt />
     </section>
 
-    <section>
+    <section className="sect">
       <h2>Where to look, for each criterion</h2>
       <div className="grid2" style={{ marginTop: 20 }}>{CRIT.map(([t, b, h]) => <Link key={t} href={h} className="card" style={{ textDecoration: "none" }}><h3>{t}</h3><p style={{ marginTop: 8 }}>{b}</p></Link>)}</div>
     </section>
 
-    <section className="band">
+    <section className="sect">
       <h2>What's real and what's a sample</h2>
       <div className="scroll-x" style={{ marginTop: 20 }}><table className="tbl stack">
         <thead><tr><th>Real</th><th>Sample or limited</th></tr></thead>
@@ -50,7 +48,7 @@ export default function Judges() {
       </table></div>
     </section>
 
-    <section>
+    <section className="sect">
       <h2>The rules of the hackathon</h2>
       <div className="scroll-x" style={{ marginTop: 20 }}><table className="tbl stack"><tbody>
         <tr><th>Written during the hackathon</th><td>The first line of code was written on 18 December 2026. The full history is in the public repository.</td></tr>
@@ -59,5 +57,5 @@ export default function Judges() {
         <tr><th>Track</th><td>Fintech and payments, using AI.</td></tr>
       </tbody></table></div>
     </section>
-  </div>;
+  </div></>;
 }

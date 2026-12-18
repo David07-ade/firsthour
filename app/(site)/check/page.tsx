@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { SAMPLES } from "@/lib/samples";
-import { api, Icon, parseNaira } from "@/components/ui";
+import { api, Icon, PageHead, parseNaira } from "@/components/ui";
 
 // Screenshots are shrunk in the browser before upload, so a 12 MB phone photo becomes a few hundred KB.
 async function shrink(file: File): Promise<string> {
@@ -49,10 +49,10 @@ export default function Check() {
     } catch (x) { setErr((x as Error).message); setBusy(false); }
   };
 
-  return <div className="wrap page">
-    <h1 style={{ fontSize: "clamp(40px,6vw,72px)" }}>Is this alert real?</h1>
-    <p className="lead" style={{ marginTop: 12 }}>Paste the alert or add a screenshot. In a few seconds you'll know if it shows signs of a fake, and you can send the owner a link to confirm the money landed.</p>
-    <form onSubmit={go} className="grid2" style={{ marginTop: 28, alignItems: "start" }} noValidate>
+  return <>
+    <PageHead title="Is this alert real?" lead="Paste the alert or add a screenshot. In a few seconds you'll know if it shows signs of a fake, and you can send the owner a link to confirm the money landed." />
+    <div className="wrap page">
+    <form onSubmit={go} className="grid2" style={{ alignItems: "start" }} noValidate>
       <div className="card">
         <div className="seg" role="group" aria-label="How to add the alert" style={{ marginBottom: 16 }}>
           <button type="button" aria-pressed={mode === "text"} onClick={() => setMode("text")}>Paste the text</button>
@@ -102,5 +102,5 @@ export default function Check() {
         </div>
       </div>
     </form>
-  </div>;
+  </div></>;
 }
