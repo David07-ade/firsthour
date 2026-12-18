@@ -1,12 +1,12 @@
 import { q } from "@/lib/db";
-import { explain } from "@/lib/gemini";
+import { explain, LANGS, type Lang } from "@/lib/gemini";
 import { aiAllowed, aiLog, body, fail, json, workspace } from "@/lib/server";
 import type { Result } from "@/lib/alert";
 
 export const maxDuration = 60;
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params, ws = await workspace(), b = await body<{ lang?: string }>(req, 1000);
-  const lang = b?.lang === "pcm" ? "pcm" : "en";
+  const lang: Lang = b?.lang && b.lang in LANGS ? (b.lang as Lang) : "en";
   const [r] = await q<{ result: Result; ai: Record<string, any> }>("select result, ai from checks where id = $1 and ws = $2", [id, ws]);
   if (!r) return fail("This check isn't in your workspace.", 404);
   if (r.ai?.[lang]) return json(r.ai[lang]);

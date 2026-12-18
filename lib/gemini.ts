@@ -4,11 +4,11 @@ const MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 const URL = (m: string) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
 
 type Part = { text: string } | { inline_data: { mime_type: string; data: string } };
-export async function ask<T>(parts: Part[], schema: object, timeoutMs = 20000): Promise<T> {
+export async function ask<T>(parts: Part[], schema: object, timeoutMs = 20000, models: [string, number][] = MODELS.map((m) => [m, timeoutMs])): Promise<T> {
   const key = process.env.GEMINI_API_KEY; if (!key) throw new Error("no key");
   let last: unknown;
-  for (const m of MODELS) {
-    const ac = new AbortController(), to = setTimeout(() => ac.abort(), timeoutMs);
+  for (const [m, ms] of models) {
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), ms);
     try {
       const r = await fetch(URL(m), { method: "POST", signal: ac.signal, headers: { "x-goog-api-key": key, "content-type": "application/json" },
         body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { temperature: 0.2, responseMimeType: "application/json", responseSchema: schema } }) });
@@ -32,13 +32,48 @@ readable: false if there is no money message in the image.` },
   ], { type: "object", properties: { kind: { type: "string", enum: ["sms", "app", "receipt", "chat", "unknown"] }, sender: { type: "string" }, text: { type: "string" }, notes: { type: "array", items: { type: "string" } }, readable: { type: "boolean" } }, required: ["kind", "sender", "text", "notes", "readable"] }, 25000);
 }
 
-export function explain(lang: "en" | "pcm", verdict: string, findings: { title: string; detail: string }[]) {
-  const voice = lang === "pcm" ? "Nigerian Pidgin English, respectful and calm, as a helpful neighbour would explain it to an adult. Don't use 'my pikin', 'my dear' or slang that talks down" : "plain, warm English for a shop attendant";
-  return ask<{ text: string; say: string }>([{ text: `Explain this result of a fake bank alert check in ${voice}. Use 2 to 4 short sentences. Do not add facts that are not in the findings. Never say the alert is real: only the account owner can confirm money arrived.
+export type Lang = "en" | "pcm" | "yo" | "ha" | "ig";
+export const LANGS: Record<Lang, { name: string; voice: string }> = {
+  en: { name: "English", voice: "plain, warm English for a shop attendant" },
+  pcm: { name: "Pidgin", voice: "Nigerian Pidgin English, respectful and calm, as a helpful neighbour would explain it to an adult. Don't use 'my pikin', 'my dear' or slang that talks down" },
+  yo: { name: "Yorùbá", voice: "Yoruba, with correct tone marks, simple everyday words, respectful (use 'ẹ' for the listener)" },
+  ha: { name: "Hausa", voice: "Hausa, simple everyday words, respectful" },
+  ig: { name: "Igbo", voice: "Igbo, with correct diacritics, simple everyday words, respectful" },
+};
+export function explain(lang: Lang, verdict: string, findings: { title: string; detail: string }[]) {
+  return ask<{ text: string; say: string }>([{ text: `Explain this result of a fake bank alert check in ${LANGS[lang].voice}. Use 2 short, simple sentences, at most 35 words in total, the words an ordinary shop attendant uses every day. Keep amounts as written (like ₦85,000). Do not add facts that are not in the findings. Never say the alert is real: only the account owner can confirm money arrived.
 Verdict: ${verdict}
 Findings: ${findings.map((f) => `- ${f.title}: ${f.detail}`).join("\n") || "none"}
 Also write "say": one polite sentence the attendant can say to the buyer while the owner confirms, in the same language.` }],
-    { type: "object", properties: { text: { type: "string" }, say: { type: "string" } }, required: ["text", "say"] });
+    { type: "object", properties: { text: { type: "string" }, say: { type: "string" } }, required: ["text", "say"] }, 20000,
+    // Yorùbá, Hausa and Igbo read much better from the larger model, so try it first and fall back if it's busy or slow.
+    lang === "yo" || lang === "ha" || lang === "ig" ? [["gemini-flash-latest", 9000], ...MODELS.map((m): [string, number] => [m, 15000])] : undefined);
+}
+
+// Read text aloud. Returns a WAV file. The voice models are slower than text, so this has its own longer timeout.
+const TTS = ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts"];
+export async function speak(text: string): Promise<Buffer> {
+  const key = process.env.GEMINI_API_KEY; if (!key) throw new Error("no key");
+  let last: unknown;
+  for (const m of TTS) {
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 40000);
+    try {
+      const r = await fetch(URL(m), { method: "POST", signal: ac.signal, headers: { "x-goog-api-key": key, "content-type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: "Read this aloud in a calm, kind, reassuring voice, at an easy pace:\n" + text }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } } } }) });
+      if (!r.ok) { last = new Error(`${m} ${r.status}`); continue; }
+      const j = await r.json(); const p = j.candidates?.[0]?.content?.parts?.find((x: { inlineData?: unknown }) => x.inlineData)?.inlineData as { mimeType: string; data: string } | undefined;
+      if (!p) { last = new Error("no audio"); continue; }
+      const raw = Buffer.from(p.data, "base64");
+      if (/wav/i.test(p.mimeType)) return raw;
+      const rate = Number(/rate=(\d+)/.exec(p.mimeType)?.[1] ?? 24000);
+      return wav(raw, rate);
+    } catch (e) { last = e; } finally { clearTimeout(to); }
+  }
+  throw last instanceof Error ? last : new Error("voice unavailable");
+}
+function wav(pcm: Buffer, rate: number) {
+  const h = Buffer.alloc(44); h.write("RIFF", 0); h.writeUInt32LE(36 + pcm.length, 4); h.write("WAVE", 8); h.write("fmt ", 12); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22);
+  h.writeUInt32LE(rate, 24); h.writeUInt32LE(rate * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34); h.write("data", 36); h.writeUInt32LE(pcm.length, 40); return Buffer.concat([h, pcm]);
 }
 
 export type Triage = { scamType: "fake-seller" | "otp" | "investment" | "impersonation" | "link" | "other"; amount: number; toAccount: string; toBank: string; sharedSecrets: boolean; summary: string };

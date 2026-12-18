@@ -30,5 +30,6 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params, ws = await workspace();
   const r = await q("delete from cases where id = $1 and ws = $2 returning id", [id, ws]);
+  if (r.length) await q("delete from reports where case_id = $1 and ws = $2", [id, ws]); // a deleted case takes its warning with it
   return r.length ? json({ deleted: true }) : fail("This case isn't in your workspace.", 404);
 }

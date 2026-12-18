@@ -15,6 +15,10 @@ create table if not exists cases (
 create index if not exists cases_ws on cases (ws, created desc);
 create table if not exists ai_log (at timestamptz not null default now(), ws text not null, what text not null, ok boolean not null, ms int not null);
 create index if not exists ai_log_at on ai_log (at desc);
+create table if not exists reports (id bigserial primary key, account text not null, bank text, kind text, amount numeric, ws text not null, iph text not null, case_id text, sample boolean not null default false, created timestamptz not null default now());
+create unique index if not exists reports_one_per_ws on reports (account, ws);
+create index if not exists reports_account on reports (account);
+create index if not exists reports_iph on reports (iph, created desc);
 `;
 
 // The tables are made on first use. The database is reached through a pooler that hands each query to any free
@@ -22,7 +26,7 @@ create index if not exists ai_log_at on ai_log (at desc);
 // and if anything is missing, create it in one transaction whose lock ends with it.
 export function ready() {
   return (g.fhReady ??= (async () => {
-    const [r] = (await pool.query("select to_regclass('checks') is not null and to_regclass('cases') is not null and to_regclass('ai_log') is not null as ok")).rows;
+    const [r] = (await pool.query("select to_regclass('checks') is not null and to_regclass('cases') is not null and to_regclass('ai_log') is not null and to_regclass('reports') is not null as ok")).rows;
     if (r?.ok) return;
     await pool.query(`begin; select pg_advisory_xact_lock(424242); ${SCHEMA} commit;`);
   })().catch((e) => { g.fhReady = undefined; throw e; }));

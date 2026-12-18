@@ -27,7 +27,7 @@ async function run(dev) {
   const s = Date.now(); await p.getByText("The owner says the money is NOT there").waitFor({ timeout: 12000 }); ok(`${dev} owner's answer reached the attendant`, true, ((Date.now() - s) / 1000).toFixed(1) + "s");
   await op.getByRole("button", { name: "Yes, it's in my account" }).click(); await op.getByText("Your shop can release the goods").waitFor(); ok(`${dev} owner can change the answer`, true); await o.close();
   // explain in Pidgin
-  await p.getByRole("button", { name: "Explain am for Pidgin" }).click(); const ex = p.locator("p[lang=pcm]");
+  await p.getByRole("button", { name: "Pidgin", exact: true }).click(); const ex = p.locator("p.explain[lang=pcm]");
   try { await ex.waitFor({ timeout: 30000 }); ok(`${dev} Pidgin explanation`, (await ex.innerText()).length > 40, (await ex.innerText()).slice(0, 90)); } catch { ok(`${dev} Pidgin explanation`, false, await p.locator(".err").allInnerTexts()); }
   // privacy: another browser can't open this check
   const id = p.url().split("/").pop(); const y = await b.newContext(); const yp = await y.newPage(); await yp.goto(`${SITE}/check/${id}`);

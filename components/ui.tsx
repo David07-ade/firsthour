@@ -26,6 +26,9 @@ const P: Record<string, string> = {
   up: "M12 19V5M6 11l6-6 6 6",
   tick: "M5 13l4 4L19 7",
   x: "M6 6l12 12M18 6L6 18",
+  speaker: "M4 9v6h4l5 4V5L8 9H4zM16 9a3 3 0 010 6M18.5 6.5a7 7 0 010 11",
+  search: "M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15zM21 21l-5.2-5.2",
+  shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z",
   home: "M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5",
   phone: "M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2",
 };
@@ -33,27 +36,28 @@ export const Icon = ({ n, s = 22 }: { n: keyof typeof P | string; s?: number }) 
   <svg viewBox="0 0 24 24" width={s} height={s} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={P[n]} /></svg>
 );
 
-const TOOLS = [["/", "Home", "home"], ["/check", "Check alert", "check"], ["/wrong", "Wrong transfer", "wrong"], ["/scam", "Scammed", "scam"], ["/cases", "My cases", "cases"]] as const;
+const NAV = [["/", "Home"], ["/check", "Check alert"], ["/account", "Check account"], ["/wrong", "Wrong transfer"], ["/scam", "Scammed"], ["/cases", "My cases"]] as const;
+const TABS = [["/", "Home", "home"], ["/check", "Check alert", "check"], ["/account", "Check account", "search"], ["/recover", "Money back", "wrong"], ["/cases", "My cases", "cases"]] as const;
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const on = (h: string) => (h === "/" ? path === "/" : h === "/check" ? path.startsWith("/check") : h === "/cases" ? path === "/cases" || path.startsWith("/case/") : path.startsWith(h));
+  const on = (h: string) => (h === "/" ? path === "/" : h === "/check" ? path.startsWith("/check") : h === "/cases" ? path === "/cases" || (path.startsWith("/case/") && false) : h === "/recover" ? ["/recover", "/wrong", "/scam"].some((x) => path.startsWith(x)) || path.startsWith("/case/") : path.startsWith(h));
   return <>
     <Ambient />
     <a href="#main" className="sr">Skip to the page</a>
     <header className="top"><div className="top-in">
       <Link href="/" className="brand" aria-label="FirstHour home"><Logo />FirstHour</Link>
-      <nav aria-label="Main">{TOOLS.map(([h, t]) => <Link key={h} href={h} aria-current={on(h) ? "page" : undefined}>{t}</Link>)}<Link href="/judges" aria-current={path === "/judges" ? "page" : undefined}>Judges</Link><Link href="/proof" aria-current={path === "/proof" ? "page" : undefined}>Proof</Link></nav>
+      <nav aria-label="Main">{NAV.map(([h, t]) => <Link key={h} href={h} aria-current={on(h) ? "page" : undefined}>{t}</Link>)}<Link href="/judges" aria-current={path === "/judges" ? "page" : undefined}>Judges</Link><Link href="/proof" aria-current={path === "/proof" ? "page" : undefined}>Proof</Link></nav>
       <div className="more"><Link href="/judges">Judges</Link><Link href="/proof">Proof</Link></div>
     </div></header>
     <main id="main">{children}</main>
-    <nav className="tabs" aria-label="Tools">{TOOLS.map(([h, t, i]) => <Link key={h} href={h} aria-current={on(h) ? "page" : undefined}><Icon n={i} />{t}</Link>)}</nav>
+    <nav className="tabs" aria-label="Tools">{TABS.map(([h, t, i]) => <Link key={h} href={h} aria-current={on(h) ? "page" : undefined}><Icon n={i} />{t}</Link>)}</nav>
   </>;
 }
 
 export function Foot() {
   return <footer className="foot"><div className="wrap foot-grid">
     <div><Link href="/" className="brand" style={{ color: "#fff" }}><Logo dark />FirstHour</Link><p style={{ marginTop: 12, maxWidth: "34ch" }}>First aid when money goes wrong. Built for Nigerian shops, traders and families.</p></div>
-    <div className="foot-col"><b>Tools</b><Link href="/check">Check an alert</Link><Link href="/wrong">Wrong transfer</Link><Link href="/scam">I've been scammed</Link><Link href="/cases">My cases</Link></div>
+    <div className="foot-col"><b>Tools</b><Link href="/check">Check an alert</Link><Link href="/account">Check an account</Link><Link href="/wrong">Wrong transfer</Link><Link href="/scam">I've been scammed</Link><Link href="/cases">My cases</Link></div>
     <div className="foot-col"><b>For judges</b><Link href="/judges">Try it in two minutes</Link><Link href="/proof">Proof and sources</Link><a href="https://github.com/David07-ade/firsthour">Code on GitHub</a></div>
     <p className="foot-note">Guidance, not legal advice. FirstHour can't see bank accounts: the owner always confirms. Sample alerts are made up.</p>
   </div></footer>;

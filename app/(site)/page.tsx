@@ -23,9 +23,10 @@ export default function Home() {
     </section>
 
     <section className="band white"><div className="wrap">
-      <h2 style={{ maxWidth: "16ch" }}>Three things that go wrong with money every day</h2>
+      <h2 style={{ maxWidth: "16ch" }}>Four ways FirstHour helps when money goes wrong</h2>
       <div className="doors" style={{ marginTop: 30 }}>
         <Link href="/check" className="door"><span className="ic" style={{ background: "var(--yellow)" }}><Icon n="check" /></span><span><h3>Is this alert real?</h3><p>Paste the SMS or add a screenshot. FirstHour checks the sender, the balance maths, the timing and the wording, then sends the owner a one-tap link to confirm the money really landed.</p></span><span className="go"><Icon n="arrow" /></span></Link>
+        <Link href="/account" className="door"><span className="ic" style={{ background: "#e6f4ea" }}><Icon n="search" /></span><span><h3>Is this account safe to pay?</h3><p>Before you pay a seller you don't know, check their account number against scams other FirstHour users have reported. Counts and dates only, never names.</p></span><span className="go"><Icon n="arrow" /></span></Link>
         <Link href="/wrong" className="door"><span className="ic" style={{ background: "#dfe9ff" }}><Icon n="wrong" /></span><span><h3>I sent money to the wrong account</h3><p>What to tell your bank in the first hour, the complaint letter written for you, and a countdown to every deadline, up to the CBN if your bank goes quiet.</p></span><span className="go"><Icon n="arrow" /></span></Link>
         <Link href="/scam" className="door"><span className="ic" style={{ background: "var(--red-bg)" }}><Icon n="scam" /></span><span><h3>I think I've been scammed</h3><p>Tell it what happened in your own words. You get what to do in the next 15 minutes, the evidence to save, and the reports for your bank and the police.</p></span><span className="go"><Icon n="arrow" /></span></Link>
       </div>

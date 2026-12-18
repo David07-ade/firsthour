@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SCAM_TYPES, type CaseKind, type ScamType } from "@/lib/recover";
 import { api, Icon, parseNaira } from "./ui";
 
@@ -12,6 +12,13 @@ export default function CaseForm({ kind }: { kind: CaseKind }) {
   const [f, setF] = useState<Record<string, string>>({ at: localNow() });
   const [scamType, setScamType] = useState<ScamType | "">(""), [secrets, setSecrets] = useState(false), [knows, setKnows] = useState(false);
   const [story, setStory] = useState(""), [busy, setBusy] = useState(false), [helping, setHelping] = useState(false), [err, setErr] = useState<string | null>(null), [helped, setHelped] = useState<string | null>(null);
+  const [warn, setWarn] = useState(false), [seen, setSeen] = useState<{ people: number; sample: number } | null>(null);
+  useEffect(() => { const a = new URLSearchParams(location.search).get("account"); if (a && /^\d{10}$/.test(a)) setF((x) => ({ ...x, toAccount: a })); }, []);
+  // As soon as a full account number is typed, show whether others have reported it.
+  useEffect(() => {
+    const a = f.toAccount ?? ""; setSeen(null); if (!/^\d{10}$/.test(a)) return;
+    const t = setTimeout(() => api<{ people: number; sample: number }>(`/api/lookup?account=${a}`).then(setSeen).catch(() => {}), 350); return () => clearTimeout(t);
+  }, [f.toAccount]);
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF((x) => ({ ...x, [k]: e.target.value }));
   const input = (k: string, label: string, p: React.InputHTMLAttributes<HTMLInputElement> = {}, hint?: string) => <div className={"field" + (p.type === "datetime-local" ? " wide" : "")}><label className="f" htmlFor={k}>{label}{hint && <span className="hint"> {hint}</span>}</label><input id={k} className="in" value={f[k] ?? ""} onChange={set(k)} {...p} /></div>;
   const bank = (k: string, label: string) => <div className="field"><label className="f" htmlFor={k}>{label}</label><select id={k} className="in" value={f[k] ?? ""} onChange={set(k)}><option value="">Choose…</option>{BANKS.map((b) => <option key={b}>{b}</option>)}</select></div>;
@@ -35,6 +42,7 @@ export default function CaseForm({ kind }: { kind: CaseKind }) {
     try {
       const at = f.at ? new Date(f.at).toISOString() : undefined;
       const r = await api<{ id: string }>("/api/case", { method: "POST", json: { kind, details: { ...f, amount, at, scamType: scamType || undefined, sharedSecrets: secrets, knowsRecipient: knows, story: kind === "scam" ? (helped ? `${helped}` : story) || undefined : undefined } } });
+      if (kind === "scam" && warn) await api("/api/report", { method: "POST", json: { caseId: r.id } }).catch(() => {});
       router.push(`/case/${r.id}`);
     } catch (x) { setErr((x as Error).message); setBusy(false); }
   };
@@ -68,6 +76,8 @@ export default function CaseForm({ kind }: { kind: CaseKind }) {
         {input("toName", "Name shown on the receipt", { maxLength: 80 })}
         {input("session", "Session ID", { maxLength: 40 }, "(on your receipt)")}
       </div>
+      {seen && <p className={"fade-in " + (seen.people > 0 ? "err" : "small muted")} style={{ marginTop: 0 }}>{seen.people > 0 ? `Other FirstHour users have reported this account ${seen.people} ${seen.people === 1 ? "time" : "times"}${seen.sample ? " (including demo samples)" : ""}.` : "No one has reported this account to FirstHour."}</p>}
+      {kind === "scam" && <label className="warn-box"><input type="checkbox" checked={warn} onChange={(e) => setWarn(e.target.checked)} /><span><b>Warn others about this account</b><span className="hint" style={{ display: "block" }}>Adds the account number to FirstHour's anonymous list, so the next person sees it before they pay. Your name is never shown, and you can withdraw it anytime.</span></span></label>}
       {kind === "wrong" && <label style={{ display: "flex", gap: 10, alignItems: "center", fontWeight: 700 }}><input type="checkbox" checked={knows} onChange={(e) => setKnows(e.target.checked)} style={{ width: 22, height: 22 }} />I know the person who got it</label>}
     </div>
     <div className="card">

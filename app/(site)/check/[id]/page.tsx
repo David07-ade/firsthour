@@ -3,6 +3,7 @@ import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { VERDICT_SAY, type Result } from "@/lib/alert";
 import { Sms } from "@/components/Sms";
+import Speak from "@/components/Speak";
 import { api, copy, Icon, naira, useToast } from "@/components/ui";
 
 type Row = { id: string; created: string; source: string; input: string; ctx: { sender?: string; expected?: number }; result: Result; ai: { read?: { kind: string; sender: string; notes: string[] }; en?: Ex; pcm?: Ex }; owner_token: string; owner_answer: "in" | "not" | null; owner_at: string | null; note: string | null };
@@ -15,7 +16,6 @@ export default function Result({ params }: { params: Promise<{ id: string }> }) 
   const { id } = use(params);
   const [row, setRow] = useState<Row | null>(null), [err, setErr] = useState<string | null>(null);
   const [stage, setStage] = useState(0), [lit, setLit] = useState<number | null>(null);
-  const [ex, setEx] = useState<{ lang: "en" | "pcm"; v?: Ex; busy?: boolean; err?: string } | null>(null);
   const [toast, say] = useToast();
 
   useEffect(() => { api<Row>(`/api/check/${id}`).then((r) => { setRow(r); const fresh = Date.now() - new Date(r.created).getTime() < 15000 && !matchMedia("(prefers-reduced-motion: reduce)").matches; if (fresh) { setStage(1); setTimeout(() => setStage(2), 1150); } else setStage(2); }).catch((e) => setErr(e.message)); }, [id]);
@@ -33,11 +33,6 @@ export default function Result({ params }: { params: Promise<{ id: string }> }) 
   const link = typeof window === "undefined" ? "" : `${location.origin}/o/${row.owner_token}`;
   const amount = r.parsed.amount ?? row.ctx.expected;
   const wa = `https://wa.me/?text=${encodeURIComponent(`Please confirm: did ${amount ? naira(amount) : "the payment"} enter our account? A buyer is waiting${row.note ? ` (${row.note})` : ""}. Tap to answer: ${link}`)}`;
-  const explain = async (lang: "en" | "pcm") => {
-    if (row.ai[lang]) return setEx({ lang, v: row.ai[lang] });
-    setEx({ lang, busy: true });
-    try { const v = await api<Ex>(`/api/check/${id}/explain`, { method: "POST", json: { lang } }); setRow({ ...row, ai: { ...row.ai, [lang]: v } }); setEx({ lang, v }); } catch (e) { setEx({ lang, err: (e as Error).message }); }
-  };
   const real = r.findings.filter((f) => f.level !== "info");
 
   return <div className="wrap page">
@@ -67,17 +62,7 @@ export default function Result({ params }: { params: Promise<{ id: string }> }) 
             <p className="small" style={{ color: "#9fb0a7", wordBreak: "break-all" }}>{link}</p>
           </section>
 
-          <div className="card">
-            <b>What to say to the buyer</b>
-            <p className="script" style={{ marginTop: 8 }}>“{ex?.v?.say ?? SAY[v]}”</p>
-            <div className="acts" style={{ marginTop: 12 }}>
-              <button className="btn ghost small" onClick={() => explain("en")} disabled={ex?.busy}>Explain it simply</button>
-              <button className="btn ghost small" onClick={() => explain("pcm")} disabled={ex?.busy}>Explain am for Pidgin</button>
-            </div>
-            {ex?.busy && <p className="small muted" style={{ marginTop: 10 }}>Writing it… <span className="dots"><i /><i /><i /></span></p>}
-            {ex?.err && <p className="err">{ex.err}</p>}
-            {ex?.v && <p className="fade-in" style={{ marginTop: 12 }} lang={ex.lang === "pcm" ? "pcm" : "en"}>{ex.v.text}<span className="hint" style={{ display: "block", marginTop: 6 }}>Written by AI from the findings above.</span></p>}
-          </div>
+          <Speak id={id} fallbackSay={SAY[v]} cached={{ en: row.ai.en, pcm: row.ai.pcm }} />
           <div className="acts"><Link className="btn ghost" href="/check">Check another alert</Link><Link className="btn ghost" href="/cases">My cases</Link></div>
         </>}
       </div>

@@ -43,7 +43,7 @@ main { display: block; }
 .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
 .page { padding-top: clamp(28px, 5vw, 56px); padding-bottom: 120px; }
 .tabs { display: none; }
-@media (max-width: 860px) {
+@media (max-width: 1180px) {
   .top nav { display: none; }
   .top .more { display: flex; margin-left: auto; gap: 6px; }
   .top .more a { text-decoration: none; font-weight: 600; font-size: 14px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; }
@@ -296,3 +296,20 @@ input.in[type="datetime-local"] { min-width: 0; -webkit-appearance: none; appear
 .band.white { background: rgba(255,255,255,.75); }
 
 @media (max-width: 860px) { .tickets { opacity: .28; } }
+
+/* Languages and voice */
+.langs { display: flex; flex-wrap: wrap; gap: 8px; }
+.langs button { border: 2px solid var(--ink); background: #fff; border-radius: 999px; padding: 8px 16px; font-weight: 700; cursor: pointer; font-size: 15px; transition: background .15s, color .15s, transform .12s; }
+.langs button:hover { transform: translateY(-1px); }
+.langs button[aria-pressed="true"] { background: var(--ink); color: var(--yellow); }
+.langs button[disabled] { opacity: .6; cursor: progress; }
+.explain { font-size: 18px; line-height: 1.55; background: var(--paper); border-radius: 12px; padding: 14px 16px; }
+.wave { display: inline-flex; gap: 4px; align-items: center; height: 26px; }
+.wave i { width: 5px; height: 100%; border-radius: 3px; background: var(--ink); animation: wave 1s ease-in-out infinite; transform-origin: center; }
+.wave i:nth-child(2) { animation-delay: .1s; } .wave i:nth-child(3) { animation-delay: .2s; } .wave i:nth-child(4) { animation-delay: .3s; } .wave i:nth-child(5) { animation-delay: .4s; }
+@keyframes wave { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+
+input.in.acct { font-size: 28px; letter-spacing: .12em; font-variant-numeric: tabular-nums; font-weight: 700; flex: 1 1 260px; min-height: 60px; }
+.warn-box { display: flex; gap: 12px; align-items: flex-start; border: 2px solid var(--red); background: var(--red-bg); border-radius: var(--r-m); padding: 14px 16px; cursor: pointer; margin-top: 6px; }
+.warn-box input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--red); }
+.warn-card { border-color: var(--red); }

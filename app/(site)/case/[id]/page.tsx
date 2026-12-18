@@ -18,6 +18,9 @@ export default function Case({ params }: { params: Promise<{ id: string }> }) {
   const [row, setRow] = useState<Row | null>(null), [err, setErr] = useState<string | null>(null), [now, setNow] = useState(() => Date.now());
   const [open, setOpen] = useState<LetterId | null>(null), [srcOpen, setSrcOpen] = useState<string | null>(null);
   const [toast, say] = useToast(); const router = useRouter(); const [arm, setArm] = useState(false);
+  const [rep, setRep] = useState<{ people: number; mine: boolean } | null>(null), [repBusy, setRepBusy] = useState(false);
+  useEffect(() => { const a = row?.details.toAccount; if (row?.kind === "scam" && a && /^\d{10}$/.test(a)) api<{ people: number; mine: boolean }>(`/api/lookup?account=${a}`).then(setRep).catch(() => {}); }, [row?.kind, row?.details.toAccount]);
+  const report = async (on: boolean) => { setRepBusy(true); try { await api("/api/report", { method: on ? "POST" : "DELETE", json: { caseId: id } }); const a = row!.details.toAccount!; setRep(await api(`/api/lookup?account=${a}`)); say(on ? "Thank you. Others will see the warning" : "Your warning was withdrawn"); } catch (e) { say((e as Error).message); } setRepBusy(false); };
   useEffect(() => { if (!arm) return; const t = setTimeout(() => setArm(false), 3500); return () => clearTimeout(t); }, [arm]);
   useEffect(() => { api<Row>(`/api/case/${id}`).then(setRow).catch((e) => setErr(e.message)); }, [id]);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
@@ -85,6 +88,11 @@ export default function Case({ params }: { params: Promise<{ id: string }> }) {
         </li>;
       })}
     </ol>
+    {row.kind === "scam" && rep && <div className="card warn-card" style={{ display: "grid", gap: 10, marginBottom: 20 }}>
+      <b>{rep.mine ? `You've warned others about ${d.toAccount}.` : `Warn others about ${d.toAccount}?`}</b>
+      <p className="small">{rep.people > 0 ? `${rep.people} ${rep.people === 1 ? "person has" : "people have"} reported this account so far.` : "No one else has reported it yet."} {rep.mine ? "You can withdraw your warning anytime." : "It's anonymous: only the account number is listed."}</p>
+      <div className="acts"><button className={"btn small " + (rep.mine ? "ghost" : "red")} disabled={repBusy} onClick={() => report(!rep.mine)}><Icon n={rep.mine ? "x" : "shield"} s={16} />{rep.mine ? "Withdraw my warning" : "Warn others"}</button><Link className="btn ghost small" href={`/account`}>Check another account</Link></div>
+    </div>}
     <div className="card" style={{ display: "grid", gap: 12, marginBottom: 20 }}>
       <b>{row.resolved ? "This case is marked as resolved." : "Got your money back, or done with this?"}</b>
       <div className="acts">

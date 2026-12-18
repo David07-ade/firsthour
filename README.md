@@ -6,9 +6,10 @@ Live: https://firsthour-ng.vercel.app (no sign-up, works on a phone or a compute
 
 A buyer shows a shop attendant a "credit alert" and walks off with the goods. The alert was fake. Someone types one digit wrong and ₦85,000 lands in a stranger's account. A seller on Instagram takes a deposit and blocks you. In each case, what you do in the first hour decides whether the money comes back, and most people don't know what to do.
 
-FirstHour has three tools:
+FirstHour has four tools:
 
 - **Is this alert real?** Paste the SMS or add a screenshot. FirstHour looks for the signs of a fake, then sends the owner a one-tap link: the attendant's screen changes to "It's in my account" or "Not there" before anything is released.
+- **Is this account safe to pay?** Before paying a seller you don't know, check their account number against scams other FirstHour users reported. It shows how many people and how recently, never names.
 - **I sent money to the wrong account.** What to tell your bank in the first hour, the complaint letter written for you, and a live countdown to every deadline, up to the CBN if your bank goes quiet.
 - **I've been scammed.** Tell it what happened in your own words, in English or Pidgin. You get what to do in the next 15 minutes, the evidence to save, and the letters for your bank and the police.
 
@@ -31,12 +32,18 @@ It never says an alert is real. A text can always be faked: only the account can
 
 Each problem is underlined in the alert, numbered, and explained in plain words.
 
+## The account warning list
+
+When someone opens a scam case, they can tick **Warn others**. The account number the money went to joins an anonymous list, and the next person who checks that number, or types it into a form, sees the warning.
+
+It's built so one person can't smear an account: reports come only from scam cases (never wrong transfers, which aren't the recipient's fault), each person can report an account once, there's a daily cap per person and per network (the network address is hashed, never stored), and anyone can withdraw their report. Deleting the case removes it. Account 2088887766 carries three sample reports, labelled as samples on screen, so the warning can be seen in the demo.
+
 ## Where AI is used
 
 Google Gemini (`gemini-3.5-flash-lite`, free tier) does three jobs, in [`lib/gemini.ts`](lib/gemini.ts):
 
 1. **Reading a screenshot.** It copies the alert text and notes visual oddities. The rules then judge that text.
-2. **Explaining the result** in plain English or Nigerian Pidgin, with a polite line the attendant can say to the buyer.
+2. **Explaining the result** in English, Pidgin, Yorùbá, Hausa or Igbo, with a polite line the attendant can say to the buyer, and **reading it aloud** with Gemini's voice model (`gemini-3.8-flash-lite-tts`). For Yorùbá, Hausa and Igbo it tries the larger `gemini-flash-latest` first, because the wording is better, and falls back to the fast model if it's busy.
 3. **Turning a scam story into a form.** You check and edit every field before anything is saved.
 
 If the AI is slow or out of quota, the app says so and the person carries on: pasting text instead of a screenshot, or filling the form by hand. The checks themselves never wait for it.
@@ -82,6 +89,7 @@ The tables are created on first use ([`lib/db.ts`](lib/db.ts)).
 - `npm test`: 34 unit tests, including 24 sample alerts with the verdict a careful person should reach.
 - `node test/flow.mjs`: every flow in a real browser, on a computer and on a phone screen. It catches a fake, has the owner answer from a second device, reads a screenshot, makes both recovery plans, checks the letters and the calendar file, and confirms one visitor can't open another's checks.
 - `node test/stress.mjs`: 60 checks at once, oversized and malformed uploads, script injection, 30 simultaneous owner taps, simultaneous ticks on a case, and 80 page loads at once.
+- `node test/features.mjs`: the account list (demo warning, live lookup while typing, report, another person sees it, withdraw, flood limit) and the five languages with real voice audio, on both screen sizes.
 - `node test/look.mjs`: screenshots of every page on both screen sizes, failing on sideways scrolling.
 
 ## Built with
