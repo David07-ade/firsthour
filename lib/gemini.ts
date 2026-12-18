@@ -40,14 +40,25 @@ export const LANGS: Record<Lang, { name: string; voice: string }> = {
   ha: { name: "Hausa", voice: "Hausa, simple everyday words, respectful" },
   ig: { name: "Igbo", voice: "Igbo, with correct diacritics, simple everyday words, respectful" },
 };
-export function explain(lang: Lang, verdict: string, findings: { title: string; detail: string }[]) {
-  return ask<{ text: string; say: string }>([{ text: `Explain this result of a fake bank alert check in ${LANGS[lang].voice}. Use 2 short, simple sentences, at most 35 words in total, the words an ordinary shop attendant uses every day. Keep amounts as written (like ₦85,000). Do not add facts that are not in the findings. Never say the alert is real: only the account owner can confirm money arrived.
+// Yorùbá and Igbo written without their tone marks or dots are wrong, not just plain, so such answers are thrown back.
+const MARKS: Partial<Record<Lang, RegExp>> = { yo: /[ẹọṣàáèéìíòóùúẹ̀ọ̀]/i, ig: /[ịọụṅ]/i };
+export async function explain(lang: Lang, verdict: string, findings: { title: string; detail: string }[]) {
+  const parts = [{ text: `Explain this result of a fake bank alert check in ${LANGS[lang].voice}. Use 2 short, simple sentences, at most 35 words in total, the words an ordinary shop attendant uses every day. Keep amounts as written (like ₦85,000). Do not add facts that are not in the findings. Never say the alert is real: only the account owner can confirm money arrived.
 Verdict: ${verdict}
 Findings: ${findings.map((f) => `- ${f.title}: ${f.detail}`).join("\n") || "none"}
-Also write "say": one polite sentence the attendant can say to the buyer while the owner confirms, in the same language.` }],
-    { type: "object", properties: { text: { type: "string" }, say: { type: "string" } }, required: ["text", "say"] }, 20000,
-    // Yorùbá, Hausa and Igbo read much better from the larger model, so try it first and fall back if it's busy or slow.
-    lang === "yo" || lang === "ha" || lang === "ig" ? [["gemini-flash-latest", 9000], ...MODELS.map((m): [string, number] => [m, 15000])] : undefined);
+Also write "say": one polite sentence the attendant can say to the buyer while the owner confirms, in the same language.` }];
+  const schema = { type: "object", properties: { text: { type: "string" }, say: { type: "string" } }, required: ["text", "say"] };
+  // Yorùbá, Hausa and Igbo read much better from the larger model, so try it first and fall back if it's busy or slow.
+  const order: [string, number][] = lang === "yo" || lang === "ha" || lang === "ig" ? [["gemini-flash-latest", 9000], ...MODELS.map((m): [string, number] => [m, 15000])] : MODELS.map((m): [string, number] => [m, 20000]);
+  let last: unknown;
+  for (const m of order) {
+    try {
+      const r = await ask<{ text: string; say: string }>(parts, schema, m[1], [m]);
+      if (MARKS[lang] && !MARKS[lang]!.test(r.text + r.say)) { last = new Error("missing tone marks"); continue; }
+      return r;
+    } catch (e) { last = e; }
+  }
+  throw last instanceof Error ? last : new Error("AI unavailable");
 }
 
 // Read text aloud. Returns a WAV file. The voice models are slower than text, so this has its own longer timeout.

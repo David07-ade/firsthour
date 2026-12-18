@@ -94,6 +94,10 @@ export default function Check() {
             {SAMPLES.filter((s) => s.demo).map((s) => <button key={s.id} type="button" className="btn ghost small" style={{ color: "#fff", borderColor: "#5f7268", justifyContent: "flex-start", whiteSpace: "normal", textAlign: "left", minHeight: 44, padding: "8px 16px" }} onClick={() => sample(s.id)}>{s.title}</button>)}
           </div>
         </div>
+        <a href="/request" className="card" style={{ marginTop: 16, display: "block", textDecoration: "none", border: "2px solid var(--ink)" }}>
+          <h3>Selling to someone right now?</h3>
+          <p style={{ marginTop: 6 }}>Send them a payment link first. You'll get a reference to look for, their receipt checked, and one tap to confirm. <b style={{ textDecoration: "underline" }}>Get paid safely</b></p>
+        </a>
         <div className="card" style={{ marginTop: 16 }}>
           <h3>What it checks</h3>
           <ul className="small" style={{ margin: "10px 0 0", paddingLeft: 18, display: "grid", gap: 6 }}>

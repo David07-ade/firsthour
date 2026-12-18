@@ -4,12 +4,13 @@ import { Icon, PageHead } from "@/components/ui";
 
 export const metadata = { title: "For judges: FirstHour" };
 const TRY = [
+  ["Get paid safely", "On Get paid, make a ₦15,000 request, then open the buyer's link on your phone. Tap I've paid, and watch the seller's screen change. Confirm it, and the buyer's screen changes too.", "/request"],
   ["Catch a fake alert", "On Check alert, press “Fake: balance doesn't add up”, then Check this alert. Watch the scan, the pins and the stamp.", "/check"],
   ["Be the owner", "On the result, press Copy link and open it in another tab or on your phone. Tap “No, it's not there” and watch the first tab change by itself.", "/check"],
   ["Use a real screenshot", "Switch to Add a screenshot and upload any alert or receipt screenshot. AI reads it, then the same rules judge it.", "/check"],
   ["Hear it in your language", "On any alert result, pick Pidgin, Yorùbá, Hausa or Igbo, then press Hear it. The explanation and what to say to the buyer are written and read aloud by AI.", "/check"],
   ["Check an account before paying", "On Check account, try 2088887766: it has sample reports made for the demo. Then report a scam yourself and watch the count change.", "/account"],
-  ["Recover a wrong transfer", "On Wrong transfer, enter ₦85,000 and any account number. You get the call script, the letters, and live countdowns.", "/wrong"],
+  ["Recover a wrong transfer", "On Wrong transfer, enter ₦85,000 and any account number. You get a case timeline, the call script, the letters, live countdowns and a downloadable case report.", "/wrong"],
   ["Tell it a scam story", "On Scammed, write what happened in your own words, even in Pidgin, and press Fill in the form for me.", "/scam"],
 ] as const;
 const CRIT = [

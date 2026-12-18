@@ -6,8 +6,11 @@ Live: https://firsthour-ng.vercel.app (no sign-up, works on a phone or a compute
 
 A buyer shows a shop attendant a "credit alert" and walks off with the goods. The alert was fake. Someone types one digit wrong and ₦85,000 lands in a stranger's account. A seller on Instagram takes a deposit and blocks you. In each case, what you do in the first hour decides whether the money comes back, and most people don't know what to do.
 
-FirstHour has four tools:
+**Your first line of defence when money goes wrong.** One place to verify payments, respond to scams, recover from mistakes and protect your business.
 
+FirstHour has five tools:
+
+- **Get paid safely.** Before a buyer transfers, the seller sends a payment link with a unique reference (like FH-7K2QP). The buyer pays and shares the receipt, FirstHour checks it, and the seller confirms from their own account. Both screens show Waiting, Pending, Confirmed or Not received, live.
 - **Is this alert real?** Paste the SMS or add a screenshot. FirstHour looks for the signs of a fake, then sends the owner a one-tap link: the attendant's screen changes to "It's in my account" or "Not there" before anything is released.
 - **Is this account safe to pay?** Before paying a seller you don't know, check their account number against scams other FirstHour users reported. It shows how many people and how recently, never names.
 - **I sent money to the wrong account.** What to tell your bank in the first hour, the complaint letter written for you, and a live countdown to every deadline, up to the CBN if your bank goes quiet.
@@ -31,6 +34,10 @@ The verdict comes from plain rules in [`lib/alert.ts`](lib/alert.ts), not from A
 It never says an alert is real. A text can always be faked: only the account can prove money arrived. So the best it can say is "no red flags", and the owner always confirms.
 
 Each problem is underlined in the alert, numbered, and explained in plain words.
+
+## Case tracking
+
+Every recovery case has a timeline (incident reported, bank contacted, complaint submitted, reference number recorded, follow-up due, resolved), a place to record the bank's tracking number and the complaint date (which then fill the CBN letter), deadline reminders for your calendar, and a case report to save as PDF or print. My cases shows everything in one dashboard, and a case can be marked resolved or deleted.
 
 ## The account warning list
 
@@ -90,6 +97,7 @@ The tables are created on first use ([`lib/db.ts`](lib/db.ts)).
 - `node test/flow.mjs`: every flow in a real browser, on a computer and on a phone screen. It catches a fake, has the owner answer from a second device, reads a screenshot, makes both recovery plans, checks the letters and the calendar file, and confirms one visitor can't open another's checks.
 - `node test/stress.mjs`: 60 checks at once, oversized and malformed uploads, script injection, 30 simultaneous owner taps, simultaneous ticks on a case, and 80 page loads at once.
 - `node test/features.mjs`: the account list (demo warning, live lookup while typing, report, another person sees it, withdraw, flood limit) and the five languages with real voice audio, on both screen sizes.
+- `node test/pay.mjs`: a payment request between a seller and a buyer on two devices (both ways round), a stranger trying to confirm it, the case timeline, the reference number flowing into the CBN letter, the case report, and the dashboard.
 - `node test/look.mjs`: screenshots of every page on both screen sizes, failing on sideways scrolling.
 
 ## Built with

@@ -5,6 +5,7 @@ import { use, useEffect, useMemo, useState } from "react";
 import { ics, letter, plan, SCAM_TYPES, type CaseKind, type Details, type LetterId, type Step } from "@/lib/recover";
 import { SOURCES } from "@/lib/sources";
 import { api, copy, Icon, naira, useToast } from "@/components/ui";
+import Timeline from "@/components/Timeline";
 
 type Row = { id: string; created: string; kind: CaseKind; details: Details; done: Record<string, string>; resolved: string | null };
 
@@ -45,13 +46,14 @@ export default function Case({ params }: { params: Promise<{ id: string }> }) {
     <h1 style={{ fontSize: "clamp(36px,5.4vw,64px)", marginTop: 8 }}>{title}</h1>
     <p className="lead" style={{ marginTop: 10 }}>{row.kind === "wrong" ? `To ${d.toAccount ?? "an account"}${d.toBank ? ` at ${d.toBank}` : ""}` : d.scamType ? SCAM_TYPES[d.scamType] : "Scam report"}{d.at ? `, ${new Date(d.at).toLocaleString("en-NG", { timeZone: "Africa/Lagos", dateStyle: "medium", timeStyle: "short" })}` : ""}.</p>
 
+    <Timeline row={row} steps={steps} onChange={setRow} say={say} />
     <div className="card" style={{ marginTop: 22, display: "grid", gap: 12, background: next && new Date(next.due!).getTime() < now ? "var(--red-bg)" : "#fff" }}>
       <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "baseline" }}>
         <b>{doneN} of {steps.length} steps done</b>
         {next ? <span className="num" style={{ fontWeight: 700 }} aria-live="off">Next: {next.title.toLowerCase()}, {new Date(next.due!).getTime() > now ? `${left(new Date(next.due!).getTime() - now)} left` : `${left(now - new Date(next.due!).getTime())} overdue`}</span> : <span style={{ fontWeight: 700 }}>All dated steps are done</span>}
       </div>
       <div className="meter" aria-hidden><i style={{ width: `${(doneN / steps.length) * 100}%` }} /></div>
-      <div className="acts"><button className="btn ghost small" onClick={cal}><Icon n="cal" />Add the deadlines to my calendar</button><button className="btn ghost small" onClick={() => print()}><Icon n="print" />Print the plan</button></div>
+      <div className="acts"><button className="btn ghost small" onClick={cal}><Icon n="cal" />Add the deadlines to my calendar</button><a className="btn ghost small" href={`/case-report/${id}?print`} target="_blank" rel="noopener"><Icon n="print" />Download the case report</a></div>
     </div>
 
     <ol className="plan" style={{ marginTop: 28 }}>

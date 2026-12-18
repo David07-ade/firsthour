@@ -7,8 +7,9 @@ export default function Home() {
     <Hero />
 
     <section className="band white"><div className="wrap">
-      <h2 style={{ maxWidth: "16ch" }}>Four ways FirstHour helps when money goes wrong</h2>
+      <h2 style={{ maxWidth: "16ch" }}>Five ways FirstHour protects your money</h2>
       <div className="doors" style={{ marginTop: 30 }}>
+        <Link href="/request" className="door"><span className="ic" style={{ background: "#fff1cc" }}><Icon n="cases" /></span><span><h3>Get paid safely</h3><p>Before a buyer transfers, send them a payment link with a unique reference. They share their receipt, FirstHour checks it, and you confirm from your own account. Both of you see Confirmed, Pending or Not received.</p></span><span className="go"><Icon n="arrow" /></span></Link>
         <Link href="/check" className="door"><span className="ic" style={{ background: "var(--yellow)" }}><Icon n="check" /></span><span><h3>Is this alert real?</h3><p>Paste the SMS or add a screenshot. FirstHour checks the sender, the balance maths, the timing and the wording, then sends the owner a one-tap link to confirm the money really landed.</p></span><span className="go"><Icon n="arrow" /></span></Link>
         <Link href="/account" className="door"><span className="ic" style={{ background: "#e6f4ea" }}><Icon n="search" /></span><span><h3>Is this account safe to pay?</h3><p>Before you pay a seller you don't know, check their account number against scams other FirstHour users have reported. Counts and dates only, never names.</p></span><span className="go"><Icon n="arrow" /></span></Link>
         <Link href="/wrong" className="door"><span className="ic" style={{ background: "#dfe9ff" }}><Icon n="wrong" /></span><span><h3>I sent money to the wrong account</h3><p>What to tell your bank in the first hour, the complaint letter written for you, and a countdown to every deadline, up to the CBN if your bank goes quiet.</p></span><span className="go"><Icon n="arrow" /></span></Link>

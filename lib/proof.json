@@ -14,6 +14,14 @@
    "result": "The attendant's screen changed within 0.8 seconds"
   },
   {
+   "name": "Payment request: seller on a computer, buyer on a phone, then the other way round",
+   "result": "The seller saw the buyer's 'I've paid' and the buyer saw the confirmation, each within a few seconds. A stranger trying to confirm was refused"
+  },
+  {
+   "name": "Case timeline, bank reference and case report",
+   "result": "Milestones fill in as steps are done; the reference appears in the CBN letter and the report"
+  },
+  {
    "name": "Account warning list: report from a scam case, another person sees it, withdraw it, and one person tries to file five reports in a day",
    "result": "All work; the 4th and 5th reports are refused"
   },

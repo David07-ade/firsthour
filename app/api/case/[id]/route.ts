@@ -9,10 +9,18 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
 }
 // Tick a step, or correct the details.
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params, ws = await workspace(), b = await body<{ step?: string; done?: boolean; details?: unknown; resolved?: boolean }>(req, 20000);
+  const { id } = await params, ws = await workspace(), b = await body<{ step?: string; done?: boolean; details?: unknown; resolved?: boolean; bankRef?: string; complainedAt?: string }>(req, 20000);
   if (!b) return fail("Nothing to change.");
   if (typeof b.step === "string" && /^[a-z]{2,12}$/.test(b.step)) {
     const [r] = await q("update cases set done = case when $3 then done || jsonb_build_object($2::text, now()) else done - $2 end where id = $1 and ws = $4 returning id, created, kind, details, done, resolved", [id, b.step, b.done === true, ws]);
+    return r ? json(r) : fail("This case isn't in your workspace.", 404);
+  }
+  // The bank's reference number and the day the complaint went in, recorded on the case timeline
+  if (typeof b.bankRef === "string" || typeof b.complainedAt === "string") {
+    const patch: Record<string, string | null> = {};
+    if (typeof b.bankRef === "string") patch.bankRef = b.bankRef.trim().slice(0, 60) || null;
+    if (typeof b.complainedAt === "string") patch.complainedAt = !isNaN(Date.parse(b.complainedAt)) ? new Date(b.complainedAt).toISOString() : null;
+    const [r] = await q("update cases set details = details || $2::jsonb where id = $1 and ws = $3 returning id, created, kind, details, done, resolved", [id, JSON.stringify(patch), ws]);
     return r ? json(r) : fail("This case isn't in your workspace.", 404);
   }
   if (typeof b.resolved === "boolean") {
