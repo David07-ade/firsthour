@@ -2,7 +2,7 @@
 
 **First aid when money goes wrong in Nigeria.**
 
-Live: https://firsthour.vercel.app (no sign-up, works on a phone or a computer)
+Live: https://firsthour-ng.vercel.app (no sign-up, works on a phone or a computer)
 
 A buyer shows a shop attendant a "credit alert" and walks off with the goods. The alert was fake. Someone types one digit wrong and ₦85,000 lands in a stranger's account. A seller on Instagram takes a deposit and blocks you. In each case, what you do in the first hour decides whether the money comes back, and most people don't know what to do.
 
@@ -43,7 +43,7 @@ If the AI is slow or out of quota, the app says so and the person carries on: pa
 
 ## Where the recovery steps come from
 
-Every step in a recovery plan names its source, and the [Proof page](https://firsthour.vercel.app/proof#sources) quotes them:
+Every step in a recovery plan names its source, and the [Proof page](https://firsthour-ng.vercel.app/proof#sources) quotes them:
 
 - The CBN's guide **How to lodge a complaint**: complain to your bank first, allow 2 weeks; escalate to the CBN's Consumer Protection Department (cpd@cbn.gov.ng) if the bank doesn't acknowledge you or give a tracking number within 3 days, or doesn't resolve it.
 - The CBN's **2018 regulation on instant transfers**, as explained by the law firm 1st Attorneys: for a customer's mistake, the receiving bank can hold the money for up to 2 weeks while it seeks the recipient's consent, then the banks' auditors mediate; otherwise a court order is needed.
