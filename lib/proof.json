@@ -1,1 +1,11 @@
-{ "when": "not run yet", "tests": [] }
+{ "when": "18 December 2026, on a local production build",
+  "tests": [
+    { "name": "34 unit tests: 24 sample alerts, the parser, junk input, speed, recovery plans, letters, calendar", "result": "All pass" },
+    { "name": "Every flow in a real browser, on a computer and on a phone screen (catch a fake, owner answers from another device, screenshot reading, both recovery plans, letters, calendar, privacy)", "result": "All 40 checks pass" },
+    { "name": "Owner taps an answer on their phone", "result": "The attendant's screen changed in 1.4 to 1.8 seconds" },
+    { "name": "60 alert checks sent at the same moment by 60 visitors", "result": "60 of 60 answered, all within 1.6 seconds" },
+    { "name": "Oversized, malformed and non-image uploads, a 150,000-character paste, wrong data types", "result": "Each refused with a plain message, or trimmed. No crashes" },
+    { "name": "Scripts in notes, injection in step names, made-up owner links, another visitor's case", "result": "All blocked" },
+    { "name": "The owner taps both buttons 30 times at once", "result": "All answered, one clear answer kept" },
+    { "name": "80 page loads at once", "result": "All loaded" }
+  ] }

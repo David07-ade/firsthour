@@ -35,7 +35,7 @@ export function Suite() {
       {ms !== null && <p className="small muted num">1,000 checks took {ms.toFixed(0)} ms on this device.</p>}
       <div className="meter" style={{ width: "100%" }}><i style={{ width: `${(n / rows.length) * 100}%` }} /></div>
     </div>
-    <div className="scroll-x"><table className="tbl">
+    <div className="scroll-x"><table className="tbl stack">
       <thead><tr><th>Sample</th><th>Should be</th><th>FirstHour said</th><th>Why</th></tr></thead>
       <tbody>{shown.map(({ s, r, pass }) => <tr key={s.id} className="fade-in"><td><b>{s.title}</b></td><td><span className={"chip " + s.expect}>{VERDICT_SAY[s.expect].title}</span></td><td><span className={"chip " + (pass ? "pass" : "miss")}>{pass ? "Right" : "Wrong"}</span> <span className="small">{r.findings.filter((f) => f.level !== "info").map((f) => f.title).slice(0, 2).join("; ") || "No red flags"}</span></td><td className="small">{s.why}</td></tr>)}</tbody>
     </table></div>

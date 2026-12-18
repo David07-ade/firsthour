@@ -39,7 +39,7 @@ export default function Judges() {
 
     <section className="band">
       <h2>What's real and what's a sample</h2>
-      <div className="scroll-x" style={{ marginTop: 20 }}><table className="tbl">
+      <div className="scroll-x" style={{ marginTop: 20 }}><table className="tbl stack">
         <thead><tr><th>Real</th><th>Sample or limited</th></tr></thead>
         <tbody>
           <tr><td>The rules engine: every check, verdict and highlighted phrase</td><td>The sample alerts are made up. None came from a real bank or person</td></tr>
@@ -52,7 +52,7 @@ export default function Judges() {
 
     <section>
       <h2>The rules of the hackathon</h2>
-      <div className="scroll-x" style={{ marginTop: 20 }}><table className="tbl"><tbody>
+      <div className="scroll-x" style={{ marginTop: 20 }}><table className="tbl stack"><tbody>
         <tr><th>Written during the hackathon</th><td>The first line of code was written on 18 December 2026. The full history is in the public repository.</td></tr>
         <tr><th>Public code</th><td><a href="https://github.com/David07-ade/firsthour">github.com/David07-ade/firsthour</a></td></tr>
         <tr><th>Tools we used</th><td>Next.js and React, PostgreSQL on Supabase, hosting on Vercel, Google Gemini (screenshot reading, explanations, scam story helper), the Archivo typeface, and Claude Code as a coding assistant.</td></tr>

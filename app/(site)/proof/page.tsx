@@ -18,7 +18,7 @@ export default function Proof() {
     <section>
       <h2>How we stress-tested it</h2>
       <p className="lead" style={{ margin: "12px 0 22px" }}>Run against the live site before submission, on a computer and on a phone screen.</p>
-      <div className="scroll-x"><table className="tbl"><thead><tr><th>Test</th><th>Result</th></tr></thead>
+      <div className="scroll-x"><table className="tbl stack"><thead><tr><th>Test</th><th>Result</th></tr></thead>
         <tbody>{PROOF.tests.map((t: { name: string; result: string }) => <tr key={t.name}><td>{t.name}</td><td>{t.result}</td></tr>)}</tbody></table></div>
       <p className="small muted" style={{ marginTop: 10 }}>Last run: {PROOF.when}. The scripts are in the repository under <code>test/</code>.</p>
     </section>

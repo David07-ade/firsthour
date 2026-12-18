@@ -226,3 +226,9 @@ mark.warn .pin { background: #e89b00; color: var(--ink); }
   .step { padding: 16px; }
   .step h3 { font-size: 23px; }
 }
+@media (max-width: 640px) {
+  .tbl.stack thead { display: none; }
+  .tbl.stack tr { display: grid; gap: 6px; padding: 14px 16px; border-bottom: 1px solid var(--line-2); }
+  .tbl.stack td, .tbl.stack th { border: 0; padding: 0; background: none; }
+  .tbl.stack th { font-size: 13px; }
+}
