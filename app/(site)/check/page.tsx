@@ -89,9 +89,9 @@ export default function Check() {
       <div>
         <div className="card" style={{ background: "var(--ink)", color: "#fff" }}>
           <h3>No alert to hand? Try one</h3>
-          <p className="small" style={{ color: "#c6d1cb", margin: "8px 0 16px" }}>Made-up alerts that show what FirstHour catches.</p>
+          <p className="small" style={{ color: "#c4c7ce", margin: "8px 0 16px" }}>Made-up alerts that show what FirstHour catches.</p>
           <div style={{ display: "grid", gap: 8 }}>
-            {SAMPLES.filter((s) => s.demo).map((s) => <button key={s.id} type="button" className="btn ghost small" style={{ color: "#fff", borderColor: "#5f7268", justifyContent: "flex-start", whiteSpace: "normal", textAlign: "left", minHeight: 44, padding: "8px 16px" }} onClick={() => sample(s.id)}>{s.title}</button>)}
+            {SAMPLES.filter((s) => s.demo).map((s) => <button key={s.id} type="button" className="btn ghost small" style={{ color: "#fff", borderColor: "#5d616a", justifyContent: "flex-start", whiteSpace: "normal", textAlign: "left", minHeight: 44, padding: "8px 16px" }} onClick={() => sample(s.id)}>{s.title}</button>)}
           </div>
         </div>
         <a href="/request" className="card" style={{ marginTop: 16, display: "block", textDecoration: "none", border: "2px solid var(--ink)" }}>

@@ -40,9 +40,9 @@ export function Seller({ id }: { id: string }) {
     <div className="grid2" style={{ marginTop: 20, alignItems: "start" }}>
       <section className="owner">
         <h3>Send it to the buyer</h3>
-        <p style={{ color: "#c6d1cb" }}>The link shows your account, the amount and the reference. The buyer pays, then shares their receipt here.</p>
+        <p style={{ color: "#c4c7ce" }}>The link shows your account, the amount and the reference. The buyer pays, then shares their receipt here.</p>
         <div className="acts"><a className="btn yellow" href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer"><Icon n="wa" />Send on WhatsApp</a><button className="btn ghost" onClick={async () => say((await copy(link)) ? "Link copied" : "Couldn't copy")}><Icon n="copy" />Copy link</button></div>
-        <p className="small" style={{ color: "#9fb0a7", wordBreak: "break-all" }}>{link}</p>
+        <p className="small" style={{ color: "#a2a6ae", wordBreak: "break-all" }}>{link}</p>
       </section>
       <section className="card" style={{ display: "grid", gap: 12 }}>
         <h3>Before you release anything</h3>

@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 // The mark: a first-aid cross inside the first hour of a clock face.
 export const Logo = ({ size = 32, dark }: { size?: number; dark?: boolean }) => (
   <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden>
-    <circle cx="32" cy="32" r="30" fill="#10201a" stroke={dark ? "#ffc21a" : "none"} strokeWidth={dark ? 3 : 0} />
+    <circle cx="32" cy="32" r="30" fill="#16181d" stroke={dark ? "#ffc21a" : "none"} strokeWidth={dark ? 3 : 0} />
     <path d="M32 32 L32 6 A26 26 0 0 1 54.5 19 Z" fill="#ffc21a" />
     <rect x="26" y="18" width="12" height="28" rx="3" fill="#fff" /><rect x="18" y="26" width="28" height="12" rx="3" fill="#fff" />
   </svg>
@@ -47,7 +47,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <header className={"top" + (path === "/" ? " dark" : "")}><div className="top-in">
       <Link href="/" className="brand" aria-label="FirstHour home"><Logo dark={path === "/"} />FirstHour</Link>
       <nav aria-label="Main">{NAV.map(([h, t]) => <Link key={h} href={h} aria-current={on(h) ? "page" : undefined}>{t}</Link>)}<Link href="/judges" aria-current={path === "/judges" ? "page" : undefined}>Judges</Link><Link href="/proof" aria-current={path === "/proof" ? "page" : undefined}>Proof</Link></nav>
-      <Link href="/check" className="btn yellow small nav-cta">Check an alert</Link>
       <div className="more"><Link href="/judges">Judges</Link><Link href="/proof">Proof</Link></div>
     </div></header>
     <main id="main">{children}</main>
