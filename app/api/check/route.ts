@@ -31,6 +31,6 @@ export async function POST(req: Request) {
   if (!text.trim()) return fail("Paste the alert, or add a screenshot.");
   const result = check(text, ctx);
   const row = { id: id(8), token: id(12) };
-  await q("insert into checks (id, ws, source, input, ctx, result, ai, owner_token, note) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)", [row.id, ws, source, text, ctx, result, ai, row.token, typeof b.note === "string" ? b.note.slice(0, 200) : null]);
-  return json({ id: row.id });
+  const [saved] = await q("insert into checks (id, ws, source, input, ctx, result, ai, owner_token, note) values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id, created, source, input, ctx, result, ai, owner_token, owner_answer, owner_at, note", [row.id, ws, source, text, ctx, result, ai, row.token, typeof b.note === "string" ? b.note.slice(0, 200) : null]);
+  return json(saved);
 }

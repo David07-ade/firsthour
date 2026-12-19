@@ -1,8 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SAMPLES } from "@/lib/samples";
-import { api, Icon, PageHead, parseNaira } from "@/components/ui";
+import { api, Icon, PageHead, parseNaira, prime } from "@/components/ui";
 
 // Screenshots are shrunk in the browser before upload, so a 12 MB phone photo becomes a few hundred KB.
 async function shrink(file: File): Promise<string> {
@@ -37,6 +37,7 @@ export default function Check() {
     setKind(s.ctx.kind ?? ""); setSender(s.ctx.sender ?? ""); setExpected(s.ctx.expected ? String(s.ctx.expected) : ""); setLast4(s.ctx.last4 ?? ""); setBefore(s.ctx.before ? String(s.ctx.before) : ""); setNote("Sample alert");
     if (more.current) more.current.open = true; setErr(null);
   };
+  useEffect(() => { router.prefetch("/check/x"); }, [router]); // load the result page's code while the person fills the form
   const go = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(null);
     if (mode === "text" && !text.trim()) return setErr("Paste the alert first, or try a sample.");
@@ -45,7 +46,7 @@ export default function Check() {
     try {
       const r = await api<{ id: string }>("/api/check", { method: "POST", json: { text: mode === "text" ? text : undefined, image: mode === "image" ? image : undefined, note: note || undefined,
         ctx: { kind: kind || undefined, sender: sender || undefined, expected: parseNaira(expected), last4: last4 || undefined, before: parseNaira(before) } } });
-      router.push(`/check/${r.id}`);
+      prime(`/api/check/${r.id}`, r); router.push(`/check/${r.id}`);
     } catch (x) { setErr((x as Error).message); setBusy(false); }
   };
 

@@ -4,7 +4,7 @@ import { use, useEffect, useState } from "react";
 import { VERDICT_SAY, type Result } from "@/lib/alert";
 import { Sms } from "@/components/Sms";
 import Speak from "@/components/Speak";
-import { api, copy, Icon, naira, useToast } from "@/components/ui";
+import { api, copy, Icon, naira, peek, useToast, warm } from "@/components/ui";
 
 type Row = { id: string; created: string; source: string; input: string; ctx: { sender?: string; expected?: number }; result: Result; ai: { read?: { kind: string; sender: string; notes: string[] }; en?: Ex; pcm?: Ex }; owner_token: string; owner_answer: "in" | "not" | null; owner_at: string | null; note: string | null };
 type Ex = { text: string; say: string };
@@ -18,7 +18,11 @@ export default function Result({ params }: { params: Promise<{ id: string }> }) 
   const [stage, setStage] = useState(0), [lit, setLit] = useState<number | null>(null);
   const [toast, say] = useToast();
 
-  useEffect(() => { api<Row>(`/api/check/${id}`).then((r) => { setRow(r); const fresh = Date.now() - new Date(r.created).getTime() < 15000 && !matchMedia("(prefers-reduced-motion: reduce)").matches; if (fresh) { setStage(1); setTimeout(() => setStage(2), 1150); } else setStage(2); }).catch((e) => setErr(e.message)); }, [id]);
+  useEffect(() => {
+    const show = (r: Row) => { setRow(r); const fresh = Date.now() - new Date(r.created).getTime() < 15000 && !matchMedia("(prefers-reduced-motion: reduce)").matches; if (fresh) { setStage(1); setTimeout(() => setStage(2), 600); } else setStage(2); };
+    const known = peek<Row>(`/api/check/${id}`); if (known) show(known);
+    warm<Row>(`/api/check/${id}`).then((r) => (known ? setRow(r) : show(r))).catch((e) => !known && setErr(e.message));
+  }, [id]);
   // Wait for the owner's answer
   useEffect(() => {
     if (!row || row.owner_answer) return;

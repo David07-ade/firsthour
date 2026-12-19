@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { use, useEffect, useMemo, useState } from "react";
 import { ics, letter, plan, SCAM_TYPES, type CaseKind, type Details, type LetterId, type Step } from "@/lib/recover";
 import { SOURCES } from "@/lib/sources";
-import { api, copy, Icon, naira, useToast } from "@/components/ui";
+import { api, copy, Icon, naira, peek, useToast, warm } from "@/components/ui";
 import Timeline from "@/components/Timeline";
 
 type Row = { id: string; created: string; kind: CaseKind; details: Details; done: Record<string, string>; resolved: string | null };
@@ -23,7 +23,7 @@ export default function Case({ params }: { params: Promise<{ id: string }> }) {
   useEffect(() => { const a = row?.details.toAccount; if (row?.kind === "scam" && a && /^\d{10}$/.test(a)) api<{ people: number; mine: boolean }>(`/api/lookup?account=${a}`).then(setRep).catch(() => {}); }, [row?.kind, row?.details.toAccount]);
   const report = async (on: boolean) => { setRepBusy(true); try { await api("/api/report", { method: on ? "POST" : "DELETE", json: { caseId: id } }); const a = row!.details.toAccount!; setRep(await api(`/api/lookup?account=${a}`)); say(on ? "Thank you. Others will see the warning" : "Your warning was withdrawn"); } catch (e) { say((e as Error).message); } setRepBusy(false); };
   useEffect(() => { if (!arm) return; const t = setTimeout(() => setArm(false), 3500); return () => clearTimeout(t); }, [arm]);
-  useEffect(() => { api<Row>(`/api/case/${id}`).then(setRow).catch((e) => setErr(e.message)); }, [id]);
+  useEffect(() => { const known = peek<Row>(`/api/case/${id}`); if (known) setRow(known); warm<Row>(`/api/case/${id}`).then(setRow).catch((e) => !known && setErr(e.message)); }, [id]);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const steps = useMemo(() => (row ? plan(row.kind, row.details, row.created) : []), [row]);
 

@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SCAM_TYPES, type CaseKind, type ScamType } from "@/lib/recover";
-import { api, Icon, parseNaira } from "./ui";
+import { api, Icon, parseNaira, prime } from "./ui";
 
 export const BANKS = ["Access Bank", "Citibank", "Ecobank", "Fidelity Bank", "First Bank", "FCMB", "Globus Bank", "GTBank (Guaranty Trust)", "Jaiz Bank", "Keystone Bank", "Kuda", "Moniepoint", "OPay", "PalmPay", "Parallex Bank", "Polaris Bank", "Providus Bank", "Stanbic IBTC", "Standard Chartered", "Sterling Bank", "SunTrust Bank", "Titan Trust Bank", "Union Bank", "UBA", "Unity Bank", "VFD / V Bank", "Wema Bank (ALAT)", "Zenith Bank", "Another bank or app"];
 const localNow = () => { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60e3); return d.toISOString().slice(0, 16); };
@@ -19,6 +19,7 @@ export default function CaseForm({ kind }: { kind: CaseKind }) {
     const a = f.toAccount ?? ""; setSeen(null); if (!/^\d{10}$/.test(a)) return;
     const t = setTimeout(() => api<{ people: number; sample: number }>(`/api/lookup?account=${a}`).then(setSeen).catch(() => {}), 350); return () => clearTimeout(t);
   }, [f.toAccount]);
+  useEffect(() => { router.prefetch("/case/x"); }, [router]);
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF((x) => ({ ...x, [k]: e.target.value }));
   const input = (k: string, label: string, p: React.InputHTMLAttributes<HTMLInputElement> = {}, hint?: string) => <div className={"field" + (p.type === "datetime-local" ? " wide" : "")}><label className="f" htmlFor={k}>{label}{hint && <span className="hint"> {hint}</span>}</label><input id={k} className="in" value={f[k] ?? ""} onChange={set(k)} {...p} /></div>;
   const bank = (k: string, label: string) => <div className="field"><label className="f" htmlFor={k}>{label}</label><select id={k} className="in" value={f[k] ?? ""} onChange={set(k)}><option value="">Choose…</option>{BANKS.map((b) => <option key={b}>{b}</option>)}</select></div>;
@@ -43,7 +44,7 @@ export default function CaseForm({ kind }: { kind: CaseKind }) {
       const at = f.at ? new Date(f.at).toISOString() : undefined;
       const r = await api<{ id: string }>("/api/case", { method: "POST", json: { kind, details: { ...f, amount, at, scamType: scamType || undefined, sharedSecrets: secrets, knowsRecipient: knows, story: kind === "scam" ? (helped ? `${helped}` : story) || undefined : undefined } } });
       if (kind === "scam" && warn) await api("/api/report", { method: "POST", json: { caseId: r.id } }).catch(() => {});
-      router.push(`/case/${r.id}`);
+      prime(`/api/case/${r.id}`, r); router.push(`/case/${r.id}`);
     } catch (x) { setErr((x as Error).message); setBusy(false); }
   };
 

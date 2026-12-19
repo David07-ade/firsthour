@@ -38,6 +38,7 @@ export const Icon = ({ n, s = 22 }: { n: keyof typeof P | string; s?: number }) 
 
 const NAV = [["/", "Home"], ["/check", "Check alert"], ["/request", "Get paid"], ["/account", "Check account"], ["/wrong", "Wrong transfer"], ["/scam", "Scammed"], ["/cases", "My cases"]] as const;
 const TABS = [["/", "Home", "home"], ["/check", "Check alert", "check"], ["/account", "Check account", "search"], ["/recover", "Money back", "wrong"], ["/cases", "My cases", "cases"]] as const;
+const warmCases = () => { warm("/api/cases").catch(() => {}); warm("/api/request").catch(() => {}); };
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const on = (h: string) => (h === "/" ? path === "/" : h === "/check" ? path.startsWith("/check") : h === "/cases" ? path === "/cases" || (path.startsWith("/case/") && false) : h === "/recover" ? ["/recover", "/wrong", "/scam"].some((x) => path.startsWith(x)) || path.startsWith("/case/") : path.startsWith(h));
@@ -46,11 +47,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <a href="#main" className="sr">Skip to the page</a>
     <header className={"top" + (path === "/" ? " dark" : "")}><div className="top-in">
       <Link href="/" className="brand" aria-label="FirstHour home"><Logo dark={path === "/"} />FirstHour</Link>
-      <nav aria-label="Main">{NAV.map(([h, t]) => <Link key={h} href={h} aria-current={on(h) ? "page" : undefined}>{t}</Link>)}<Link href="/judges" aria-current={path === "/judges" ? "page" : undefined}>Judges</Link><Link href="/proof" aria-current={path === "/proof" ? "page" : undefined}>Proof</Link></nav>
+      <nav aria-label="Main">{NAV.map(([h, t]) => <Link key={h} href={h} aria-current={on(h) ? "page" : undefined} onPointerEnter={() => h === "/cases" && warmCases()}>{t}</Link>)}<Link href="/judges" aria-current={path === "/judges" ? "page" : undefined}>Judges</Link><Link href="/proof" aria-current={path === "/proof" ? "page" : undefined}>Proof</Link></nav>
       <div className="more"><Link href="/judges">Judges</Link><Link href="/proof">Proof</Link></div>
     </div></header>
     <main id="main">{children}</main>
-    <nav className="tabs" aria-label="Tools">{TABS.map(([h, t, i]) => <Link key={h} href={h} aria-current={on(h) || (h === "/check" && path.startsWith("/request")) ? "page" : undefined}><Icon n={i} />{t}</Link>)}</nav>
+    <nav className="tabs" aria-label="Tools">{TABS.map(([h, t, i]) => <Link key={h} href={h} onPointerDown={() => h === "/cases" && warmCases()} aria-current={on(h) || (h === "/check" && path.startsWith("/request")) ? "page" : undefined}><Icon n={i} />{t}</Link>)}</nav>
   </>;
 }
 
@@ -92,6 +93,15 @@ export async function copy(text: string) {
   }
 }
 
+// Answers kept for a short while, so a page someone is about to open (or has just made) draws without waiting.
+const memo = new Map<string, { at: number; p: Promise<unknown>; v?: unknown }>();
+export function prime(url: string, v: unknown) { memo.set(url, { at: Date.now(), p: Promise.resolve(v), v }); }
+export function peek<T>(url: string): T | undefined { const m = memo.get(url); return m && Date.now() - m.at < 60000 ? (m.v as T | undefined) : undefined; }
+export function warm<T>(url: string): Promise<T> {
+  const m = memo.get(url); if (m && Date.now() - m.at < 8000) return m.p as Promise<T>;
+  const p = api<T>(url).then((v) => { const e = memo.get(url); if (e) e.v = v; return v; }); memo.set(url, { at: Date.now(), p, v: m?.v }); p.catch(() => memo.delete(url)); return p;
+}
+export const forget = (url: string) => memo.delete(url);
 export async function api<T>(url: string, init?: RequestInit & { json?: unknown }): Promise<T> {
   const r = await fetch(url, { ...init, headers: { "content-type": "application/json", ...(init?.headers ?? {}) }, body: init?.json !== undefined ? JSON.stringify(init.json) : init?.body, cache: "no-store" });
   const j = await r.json().catch(() => ({ error: "The server didn't answer properly. Try again." }));

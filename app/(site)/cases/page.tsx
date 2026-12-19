@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { api, Icon, naira, PageHead, useToast } from "@/components/ui";
+import { api, forget, Icon, naira, PageHead, peek, prime, useToast, warm } from "@/components/ui";
 
 type Check = { id: string; created: string; source: string; verdict: "fake" | "unsure" | "clear"; amount: number | null; owner_answer: string | null };
 type Req = { id: string; created: string; ref: string; amount: number; note: string | null; status: "waiting" | "pending" | "confirmed" | "rejected" };
@@ -22,14 +22,17 @@ export default function Cases() {
   const [l, setL] = useState<{ checks: Check[]; cases: Case[] } | null>(null), [err, setErr] = useState<string | null>(null);
   const [toast, say] = useToast();
   // Cases and payment requests arrive together, so the numbers never flash empty.
-  const load = () => Promise.all([api<{ checks: Check[]; cases: Case[] }>("/api/cases"), api<Req[]>("/api/request").catch(() => [] as Req[])]).then(([c, r]) => { setReqs(r); setL(c); }).catch((e) => setErr(e.message));
-  useEffect(() => { load(); }, []);
+  const load = () => { forget("/api/cases"); forget("/api/request"); return Promise.all([warm<{ checks: Check[]; cases: Case[] }>("/api/cases"), warm<Req[]>("/api/request").catch(() => [] as Req[])]).then(([c, r]) => { setReqs(r); setL(c); prime("/api/cases", c); prime("/api/request", r); }).catch((e) => setErr(e.message)); };
+  useEffect(() => {
+    const c = peek<{ checks: Check[]; cases: Case[] }>("/api/cases"), r = peek<Req[]>("/api/request");
+    if (c && r) { setL(c); setReqs(r); Promise.all([warm<{ checks: Check[]; cases: Case[] }>("/api/cases"), warm<Req[]>("/api/request")]).then(([a, b]) => { setL(a); setReqs(b); }).catch(() => {}); } else load();
+  }, []);
   const resolve = async (c: Case, v: boolean) => { try { await api(`/api/case/${c.id}`, { method: "PATCH", json: { resolved: v } }); say(v ? "Marked as resolved" : "Moved back to active"); load(); } catch (e) { say((e as Error).message); } };
   const drop = async (kind: "case" | "check", id: string) => { try { await api(`/api/${kind}/${id}`, { method: "DELETE" }); say("Deleted"); setL((x) => x && (kind === "case" ? { ...x, cases: x.cases.filter((c) => c.id !== id) } : { ...x, checks: x.checks.filter((c) => c.id !== id) })); } catch (e) { say((e as Error).message); } };
 
   const active = l?.cases.filter((c) => !c.resolved) ?? [], done = l?.cases.filter((c) => c.resolved) ?? [];
   const caseRow = (c: Case) => <div key={c.id} className={"item" + (c.resolved ? " resolved" : "")}>
-    <Link href={`/case/${c.id}`} className="item-main"><span className={"item-ic " + c.kind}><Icon n={c.kind === "wrong" ? "wrong" : "scam"} /></span>
+    <Link href={`/case/${c.id}`} className="item-main" onPointerEnter={() => warm(`/api/case/${c.id}`).catch(() => {})} onPointerDown={() => warm(`/api/case/${c.id}`).catch(() => {})}><span className={"item-ic " + c.kind}><Icon n={c.kind === "wrong" ? "wrong" : "scam"} /></span>
       <span><b>{c.kind === "wrong" ? "Wrong transfer" : "Scam"}: {naira(c.amount)}</b><span className="small muted" style={{ display: "block" }}>{ago(c.created)}{c.to_bank ? `, to ${c.to_bank}` : ""}. {c.resolved ? `Resolved ${ago(c.resolved)}.` : `${Object.keys(c.done).length} steps done.`}</span></span></Link>
     <div className="item-acts">{c.resolved ? <button className="btn ghost small" onClick={() => resolve(c, false)}>Reopen</button> : <button className="btn green small" onClick={() => resolve(c, true)}><Icon n="tick" s={16} />Resolved</button>}<Del label="this case" onYes={() => drop("case", c.id)} /></div>
   </div>;
@@ -66,7 +69,7 @@ export default function Cases() {
         <section className="sect"><h2>Alert checks</h2>
           {l.checks.length === 0 ? <div className="empty"><p>No alerts checked yet.</p><Link className="btn small" href="/check">Check an alert</Link></div> :
             <div className="list">{l.checks.map((c) => <div key={c.id} className="item">
-              <Link href={`/check/${c.id}`} className="item-main"><span className={"item-ic v-" + c.verdict}><Icon n="check" /></span><span><span className={"chip " + c.verdict}>{V[c.verdict]}</span> <b style={{ marginLeft: 6 }}>{naira(c.amount) || "No amount"}</b><span className="small muted" style={{ display: "block", marginTop: 4 }}>{ago(c.created)}. {c.owner_answer === "in" ? "Owner confirmed it arrived." : c.owner_answer === "not" ? "Owner said it never arrived." : "Owner hasn't answered."}</span></span></Link>
+              <Link href={`/check/${c.id}`} className="item-main" onPointerEnter={() => warm(`/api/check/${c.id}`).catch(() => {})} onPointerDown={() => warm(`/api/check/${c.id}`).catch(() => {})}><span className={"item-ic v-" + c.verdict}><Icon n="check" /></span><span><span className={"chip " + c.verdict}>{V[c.verdict]}</span> <b style={{ marginLeft: 6 }}>{naira(c.amount) || "No amount"}</b><span className="small muted" style={{ display: "block", marginTop: 4 }}>{ago(c.created)}. {c.owner_answer === "in" ? "Owner confirmed it arrived." : c.owner_answer === "not" ? "Owner said it never arrived." : "Owner hasn't answered."}</span></span></Link>
               <div className="item-acts"><Del label="this check" onYes={() => drop("check", c.id)} /></div>
             </div>)}</div>}
         </section>

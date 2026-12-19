@@ -8,6 +8,6 @@ export async function POST(req: Request) {
   if (!b || (b.kind !== "wrong" && b.kind !== "scam")) return fail("Choose wrong transfer or scam.");
   const ws = await workspace(), cid = id(8), details = clean(b.details);
   if (!details.amount) return fail("Add the amount, so the letters and steps are right.");
-  await q("insert into cases (id, ws, kind, details) values ($1, $2, $3, $4)", [cid, ws, b.kind, details]);
-  return json({ id: cid });
+  const [saved] = await q("insert into cases (id, ws, kind, details) values ($1, $2, $3, $4) returning id, created, kind, details, done, resolved", [cid, ws, b.kind, details]);
+  return json(saved);
 }
