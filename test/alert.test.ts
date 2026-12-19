@@ -18,3 +18,9 @@ test("amount in words", () => { assert.equal(words("Eighty five thousand naira o
 test("never says real, even for a perfect alert", () => { const r = check("Acct:01******89 Amt:NGN1.00 CR Avail Bal:NGN2.00 Date:18-12-2026 15:31", { before: 1, last4: "89", now: "2026-12-18T14:40:00Z" }); assert.equal(r.verdict, "clear"); });
 test("survives junk", () => { for (const t of ["", " ", "🙂".repeat(5000), "NGN".repeat(3000), "Acct:".repeat(900), "0".repeat(10000), "<script>alert(1)</script>", "Date: 31-02-2026 25:99"]) assert.doesNotThrow(() => check(t, {})); });
 test("is fast", () => { const s = Date.now(); for (let i = 0; i < 2000; i++) check(SAMPLES[i % SAMPLES.length].text, SAMPLES[i % SAMPLES.length].ctx); assert.ok(Date.now() - s < 4000, "2000 checks too slow: " + (Date.now() - s)); });
+import { marked } from "../lib/gemini.ts";
+test("Yoruba without tone marks is rejected", () => {
+  assert.equal(marked("yo", "Ẹ má binu, olówó ọjà yìí kò tíì fìdí rẹ̀ múlẹ̀ pé owó náà dé."), true);
+  assert.equal(marked("yo", "Owo yi o pe rara, nitori kiko owo ko mọ si iye to ye ki o wa ninu akanti."), false);
+  assert.equal(marked("ha", "Dan Allah ka jira kadan"), true);
+});
